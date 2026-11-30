@@ -5,7 +5,7 @@
    沿用 app.js 的資料庫（DB）、朗讀（speak）、圖示（ic）與情境模擬
    © 2026 啾啾菇
    ========================================================= */
-const APP_VERSION = '5.2.0';
+const APP_VERSION = '5.2.1';
 const SECS = CHEAT_TABS.map(t => t.name);
 const SEC_SHORT = s => s.replace(/^\d+\s*/, '');
 const LEVEL_ZH = { bad: '說不出來', shaky: '有點卡', good: '很順利' };
@@ -581,7 +581,7 @@ ${t.k < TOTAL_Q ? `<div class="res-warn">⚠ 計分不完整，請和計分板�
 ${t.k ? `<button class="btn" id="resSug" style="min-height:44px">採用建議（${zh}）</button>` : ''}</div>`;
   }
   const b = (v, l) => `<button class="lvb res${st.result === v ? ' on' : ''}" data-res="${v}">${l}</button>`;
-  const num = (t) => `<label class="res-num">${t} 隊<input type="number" inputmode="numeric" min="0" step="1" id="fin${t}" value="${st['final' + t] ?? ''}" placeholder="—"></label>`;
+  const num = (t) => `<label class="res-num">${t} 隊<input type="number" inputmode="numeric" min="0" step="1" id="fin${t}" value="${st['final' + t] == null ? '' : st['final' + t]}" placeholder="—"></label>`;
   let warn = '';
   if (st.finalA != null && st.finalB != null && st.result) {
     const real = st.finalA > st.finalB ? 'A' : st.finalB > st.finalA ? 'B' : 'tie';
@@ -717,7 +717,7 @@ function bindLive() {
   document.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { st.result = b.dataset.res; if (st.result !== 'tie') st.tieWinner = null; rr(); });
   if ($('#resClear')) $('#resClear').onclick = () => { st.result = null; st.tieWinner = null; rr(); };
   if ($('#resSug')) $('#resSug').onclick = () => { const t = liveTotals(st); st.result = t.A > t.B ? 'A' : t.B > t.A ? 'B' : 'tie'; st.finalA = t.A; st.finalB = t.B; if (st.result !== 'tie') st.tieWinner = null; rr(); };
-  ['A', 'B'].forEach(t => { const el = $('#fin' + t); if (el) el.onchange = () => { const v = el.value.trim(); if (v === '') st['final' + t] = null; else { const x = Number(v); if (!isInt(x)) { toast('請輸入 0 以上的整數'); el.value = st['final' + t] ?? ''; return; } st['final' + t] = x; } setTimeout(() => { const y = window.scrollY; rr(); window.scrollTo(0, y); }, 0); }; });
+  ['A', 'B'].forEach(t => { const el = $('#fin' + t); if (el) el.onchange = () => { const v = el.value.trim(); if (v === '') st['final' + t] = null; else { const x = Number(v); if (!isInt(x)) { toast('請輸入 0 以上的整數'); el.value = st['final' + t] == null ? '' : st['final' + t]; return; } st['final' + t] = x; } setTimeout(() => { const y = window.scrollY; rr(); window.scrollTo(0, y); }, 0); }; });
   if ($('#finClear')) $('#finClear').onclick = () => { st.finalA = st.finalB = null; rr(); };
   if ($('#lvNextQ')) $('#lvNextQ').onclick = () => { st.q += 1; st.card = null; st.ncolors = null; go('06 出題'); };
   if ($('#lvNextR')) $('#lvNextR').onclick = () => { st.round += 1; st.q = 1; st.card = null; st.ncolors = null; go('05 觀察'); };
@@ -925,7 +925,7 @@ const strArr = v => Array.isArray(v) && v.every(x => typeof x === 'string');
 function validateImport(obj) {
   if (!isObj(obj) || obj.app !== 'host-sim' || !isObj(obj.data)) return '檔案格式不符（不是關主英文助手匯出的紀錄）';
   const d = obj.data;
-  const ver = obj.schemaVersion ?? d.schemaVersion ?? 1;
+  const ver = obj.schemaVersion != null ? obj.schemaVersion : d.schemaVersion != null ? d.schemaVersion : 1;
   if (!Number.isInteger(ver)) return '紀錄的版本號碼不正確';
   if (ver > SCHEMA_MAX) return `這是較新版本（資料版本 ${ver}）匯出的紀錄，目前網站只支援到版本 ${SCHEMA_MAX}。請先更新網站再匯入`;
   if (ver < SCHEMA_MIN) return `不支援的資料版本 ${ver}`;
@@ -963,7 +963,7 @@ function importData(file) {
     let obj;
     try { obj = JSON.parse(r.result); } catch (e) { fail('這個檔案不是正確的 JSON（可能損壞或不完整）'); return; }
     const err = validateImport(obj); if (err) { fail(err); return; }
-    const d = obj.data; const ver = obj.schemaVersion ?? d.schemaVersion ?? 1;
+    const d = obj.data; const ver = obj.schemaVersion != null ? obj.schemaVersion : d.schemaVersion != null ? d.schemaVersion : 1;
     box.innerHTML = `<div class="ci" style="margin-top:8px"><b>要匯入的紀錄</b><span style="font-size:13px">資料版本 ${ver}｜熟練度 ${Object.keys(d.cards).length} 句｜收藏 ${(d.fav || []).length}｜貼紙 ${(d.stickers || []).length}</span>
 <span class="muted" style="font-size:12px">匯入前會自動備份目前的紀錄。</span>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mint" id="impMerge">合併</button><button class="btn" id="impOver">覆蓋</button><button class="btn" id="impCancel">取消</button></div></div>`;

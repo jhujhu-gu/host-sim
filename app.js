@@ -14,7 +14,7 @@ const pick = a => a[rnd(a.length)];
 const chance = p => Math.random() < p;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clone = o => JSON.parse(JSON.stringify(o));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const numWord = n => NUM_WORDS[n] || String(n);
 
@@ -315,7 +315,7 @@ function norm(t) {
   t = t.replace(/\bokay\b|\bo\.k\.?/g, 'ok').replace(/colour/g, 'color');
   t = t.replace(/[a-z]+'[a-z]+/g, m => CONTR[m] || m.replace("'", ''));
   t = t.replace(/\blets\b/g, 'let us').replace(/\bits (close|a tie)\b/g, 'it is $1').replace(/\bthats\b/g, 'that is').replace(/\btimes up\b/g, 'time is up').replace(/\bwere happy\b/g, 'we are happy').replace(/\byoure\b/g, 'you are');
-  t = t.replace(/\b\d+\b/g, m => NUMS[+m] ?? m);
+  t = t.replace(/\b\d+\b/g, m => (NUMS[+m] != null ? NUMS[+m] : m));
   t = t.replace(/[^a-z0-9 ]+/g, ' ');
   t = t.replace(/\bteam (be|bee)\b/g, 'team b').replace(/\bteam (eh|hey|ay)\b/g, 'team a');
   t = t.replace(/\b(?:[a-z] ){2,}[a-z]\b/g, m => m.replace(/ /g, ''));
@@ -401,7 +401,7 @@ async function checkGrammar(text, st) {
       return true;
     }).map(m => ({
       off: m.offset, len: m.length, word: k.substr(m.offset, m.length),
-      cat: GRAM_CAT[m.rule?.category?.id] || '提醒',
+      cat: GRAM_CAT[m.rule && m.rule.category && m.rule.category.id] || '提醒',
       msg: m.shortMessage || m.message,
       fix: (m.replacements || []).slice(0, 3).map(x => x.value),
     }));
@@ -604,7 +604,7 @@ let S = { role: 'host', listening: false };
 let ROLE = 'host';
 const ITEM_SCORE = { ok: 1, close: .7, free: .6, bad: .25, skip: 0 };
 function itemScore(r) {
-  let s = ITEM_SCORE[r.grade] ?? 0;
+  let s = (ITEM_SCORE[r.grade] != null ? ITEM_SCORE[r.grade] : 0);
   if (r.hints >= 1) s -= .15;
   if (r.hints >= 2) s -= .15;
   if (r.revealed) s = Math.min(s, .3);

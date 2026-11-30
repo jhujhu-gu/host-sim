@@ -11,14 +11,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=520">
+<link rel="stylesheet" href="style.css?v=521">
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
 <div id="toast" role="status"></div>
-<script src="files.js?v=520"></script>
-<script src="data.js?v=520"></script>
-<script src="app.js?v=520"></script>
-<script src="v5.js?v=520"></script>
+<script src="files.js?v=521"></script>
+<script src="data.js?v=521"></script>
+<script src="app.js?v=521"></script>
+<script src="v5.js?v=521"></script>
+<script>
+/* 舊裝置防呆：程式沒有成功啟動時，顯示說明而不是一片空白（這段刻意用舊語法寫） */
+setTimeout(function () {
+  if (typeof APP_VERSION === 'undefined') {
+    var el = document.getElementById('app');
+    if (el) el.innerHTML = '<div style="max-width:460px;margin:40px auto;padding:20px;border-radius:18px;background:#fff;font-size:16px;line-height:1.7">網站沒有順利啟動。<br>可能是這台裝置的瀏覽器版本太舊（iPad 需要 iPadOS 13.4 以上），或網路還沒載入完成。<br>請先重新整理一次；還是不行，請更新系統或改用手機、電腦開啟。</div>';
+  }
+}, 4000);
+</script>
 </body>
 </html>
