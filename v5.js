@@ -5,7 +5,7 @@
    沿用 app.js 的資料庫（DB）、朗讀（speak）、圖示（ic）與情境模擬
    © 2026 啾啾菇
    ========================================================= */
-const APP_VERSION = '5.3.0';
+const APP_VERSION = '5.3.1';
 const SECS = CHEAT_TABS.map(t => t.name);
 const SEC_SHORT = s => s.replace(/^\d+\s*/, '');
 const LEVEL_ZH = { bad: '說不出來', shaky: '有點卡', good: '很順利' };
@@ -958,7 +958,7 @@ ${sw('stWake', DB.liveCfg.wake, '現場模式防止螢幕休眠', 'wakeLock' in 
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="stExp">匯出 JSON</button><button class="btn" id="stImp">匯入 JSON</button><input type="file" id="stFile" accept="application/json,.json" class="sr"></div>
 <div id="impBox"></div>
 <button class="btn" id="stClear" style="color:#B23A55">清除練習紀錄</button></div>
-<div class="card setcard"><b>關於</b><div style="font-size:14px">版本 V${APP_VERSION}</div><div class="offline" id="offline"></div></div>
+<div class="card setcard"><b>關於</b><div style="font-size:14px">版本 V${APP_VERSION}</div><div class="offline" id="offline"></div><button class="btn" id="stUpd">檢查有沒有新版本</button></div>
 <div class="footer">© 2026 啾啾菇</div></div>`;
   $('#stBack').onclick = renderStart;
   document.querySelectorAll('.cset').forEach(b => b.onclick = () => { const o = b.dataset.obj === 'db' ? DB : DB.liveCfg; const v = b.dataset.v; o[b.dataset.g] = v === 'true' ? true : v === 'false' ? false : v; if (b.dataset.g === 'role') ROLE = DB.role; save(); const y = window.scrollY; renderSettings(); window.scrollTo(0, y); });
@@ -972,6 +972,12 @@ ${sw('stWake', DB.liveCfg.wake, '現場模式防止螢幕休眠', 'wakeLock' in 
   $('#stVib').onchange = e => { DB.liveCfg.vibrate = e.target.checked; save(); };
   $('#stBeep').onchange = e => { DB.liveCfg.beep = e.target.checked; save(); if (e.target.checked) gtBeep(); };
   $('#stWake').onchange = e => { DB.liveCfg.wake = e.target.checked; save(); };
+  $('#stUpd').onclick = async () => {
+    if (!swReg) { toast('這個瀏覽器不支援自動更新，請關掉分頁重開'); return; }
+    toast('檢查中⋯');
+    try { await swReg.update(); } catch (e) { toast('連不上網路，稍後再試'); return; }
+    setTimeout(() => { if (swReg.waiting) { toast('找到新版本，更新中⋯'); swReg.waiting.postMessage('SKIP_WAITING'); } else if (swReg.installing) toast('正在下載新版本，請稍等幾秒再按一次'); else toast(`已經是最新版 V${APP_VERSION}`); }, 1500);
+  };
   $('#stExp').onclick = exportData;
   $('#stImp').onclick = () => $('#stFile').click();
   $('#stFile').onchange = e => importData(e.target.files[0]);
@@ -1152,8 +1158,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then(reg => {
       swReg = reg;
-      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(); }); });
-      showUpdateBanner();
+      // 有新版本時：不在現場小抄就自動換新版；在現場小抄中只顯示提示，不打斷
+      const applyOrAsk = () => { if (!reg.waiting) return; if (!LV) reg.waiting.postMessage('SKIP_WAITING'); else showUpdateBanner(); };
+      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) applyOrAsk(); }); });
+      applyOrAsk();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
     }).catch(() => { /* 離線功能失敗不影響其他功能 */ });
     let reloading = false;
     const hadController = !!navigator.serviceWorker.controller; // 第一次安裝時不重新整理，只有更新版本才換頁
