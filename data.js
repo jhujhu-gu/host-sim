@@ -609,9 +609,22 @@ LIVE_KW.goodjob = ['稱讚', 'Good job!'];
 LIVE_KW.everyonegreat = ['大家都很棒', 'Everyone did great'];
 
 /* V5.2 工作分工（不改原本 role 欄位）：host1 主要英文主持／host2 計時與計分／helper 小幫手／shared 共用 */
-const DUTY_HOST2 = ['left10', 'timesup', 'five', 'keepup', 'nochanges', 'howmany', 'points', 'bothpoints', 'totals', 'seescores', 'checkagain', 'endround', 'finalscore', 'winner', 'tie', 'tied', 'close', 'firstright', 'fivemore', 'notmuch', 'bothright'];
-const DUTY_SHARED = ['hello', 'thanks', 'enjoy', 'bye', 'congrats', 'congrats2', 'goodjob', 'greatjob', 'sayagain', 'closer', 'cansee', 'listen', 'needhelp', 'anotherband', 'missing', 'takeyourtime', 'nextgroup', 'nextstation'];
+/* V5.3：依雙關主分工文件（關主 1 主持／關主 2 計時、裁判、報分）調整 */
+const DUTY_HOST2 = ['grouping', 'eachhand', 'lookcard', 'allcolorsteam', 'ready', 'left10', 'timesup', 'five', 'keepup', 'nochanges', 'toomany', 'handsdown', 'howmany', 'points', 'bothpoints', 'endround', 'seescores', 'totals', 'close', 'tied', 'finalscore', 'winner', 'tie', 'firstright', 'congrats', 'congrats2', 'nextstation', 'closer', 'cansee', 'missing', 'needhelp', 'notmuch', 'fivemore', 'checkagain', 'nextgroup', 'anotherband', 'onlyn', 'bothright', 'bothgreat', 'allright'];
+const DUTY_SHARED = ['giveback', 'sayagain', 'listen', 'takeyourtime'];
 const DUTY_ZH = { host1: '關主 1', host2: '關主 2', helper: '小幫手', shared: '共用' };
+/* 正式活動時間分配（每梯 12 分鐘，彩排目標，可依實測調整） */
+const GROUP_PLAN = [
+  { t: 0, end: 90, name: '開場、分組、配戴手環', sec: '01 開場' },
+  { t: 90, end: 150, name: '遊戲規則說明', sec: '03 規則' },
+  { t: 150, end: 210, name: '熱身題', sec: '04 熱身' },
+  { t: 210, end: 330, name: '第一回合（三題）', sec: '05 觀察' },
+  { t: 330, end: 450, name: '第二回合（三題）', sec: '05 觀察' },
+  { t: 450, end: 585, name: '第三回合（三題）', sec: '05 觀察' },
+  { t: 585, end: 675, name: '公布結果、頒獎、道別', sec: '09 最終' },
+  { t: 675, end: 720, name: '加賽及突發狀況緩衝', sec: '12 臨時狀況' },
+];
+const GROUP_TOTAL = 720;
 const dutyOf = k => { const d = LINES[k] || DYN_CHEAT[k]; if (!d) return 'host1'; if (DUTY_HOST2.includes(k)) return 'host2'; if (DUTY_SHARED.includes(k)) return 'shared'; return d.role === 'helper' ? 'helper' : 'host1'; };
 for (const [k, d] of [...Object.entries(LINES), ...Object.entries(DYN_CHEAT)]) d.duty = dutyOf(k);
 

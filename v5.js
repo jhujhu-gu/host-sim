@@ -5,7 +5,7 @@
    沿用 app.js 的資料庫（DB）、朗讀（speak）、圖示（ic）與情境模擬
    © 2026 啾啾菇
    ========================================================= */
-const APP_VERSION = '5.2.1';
+const APP_VERSION = '5.3.0';
 const SECS = CHEAT_TABS.map(t => t.name);
 const SEC_SHORT = s => s.replace(/^\d+\s*/, '');
 const LEVEL_ZH = { bad: '說不出來', shaky: '有點卡', good: '很順利' };
@@ -31,6 +31,8 @@ const STATUS_ZH = { new: '新增', modified: '修改', retained: '保留' };
   DB.role = DB.role || 'host';
   DB.review = Object.assign({ count: 10, type: 'base', role: 'auto', sec: '', status: 'all', mastery: 'all', fav: false, order: 'random' }, DB.review || {});
   DB.liveCfg = Object.assign({ size: 9, zh: true, font: 'l', wake: true, scoreMode: 'paper', read: 'full', mode: 'quick' }, DB.liveCfg || {});
+  DB.liveCfg.focus = DB.liveCfg.focus || 'all';
+  DB.groupTimer = Object.assign({ start: null, seen: -1 }, DB.groupTimer || {});
   DB.quickState = Object.assign({ sec: '01 開場', nc: null, round: 1, result: null, tw: null }, DB.quickState || {});
   if (DB.dataRev !== '5.2') { // V5.2 修改內容的句子：標記建議重新複習，不刪任何紀錄
     for (const [k, d] of Object.entries(LINES)) if (d.rev52 && DB.cards[k] && DB.cards[k].level === 'good') DB.cards[k].changed = true;
@@ -133,6 +135,7 @@ function reviewFilterKeys(f) {
     if (f.sec && d.sec !== f.sec) return false;
     if (f.type !== 'all' && d.type !== f.type) return false;
     if (role !== 'all' && (d.role || 'host') !== role) return false;
+    if (f.duty && f.duty !== 'all' && d.duty !== f.duty && !(d.duty === 'shared' && f.duty !== 'helper')) return false;
     if (f.status === 'newmod' ? !['new', 'modified'].includes(d.status) : f.status !== 'all' && d.status !== f.status) return false;
     const lv = levelOf(k);
     if (f.mastery === 'none' && lv) return false;
@@ -162,6 +165,7 @@ renderCardSetup = function () {
 <details class="filters" ${f._open ? 'open' : ''}><summary>進階篩選</summary>
 <div class="fgroup"><span>類型</span>${chip('type', 'base', '基本句')}${chip('type', 'ext', '延伸句')}${chip('type', 'all', '全部')}</div>
 <div class="fgroup"><span>角色</span>${chip('role', 'auto', roleNow || '跟首頁一樣')}${chip('role', 'host', '關主')}${chip('role', 'helper', '小幫手')}${chip('role', 'all', '全部')}</div>
+<div class="fgroup"><span>分工</span>${chip('duty', 'all', '全部')}${chip('duty', 'host1', '關主 1')}${chip('duty', 'host2', '關主 2')}${chip('duty', 'helper', '小幫手')}</div>
 <div class="fgroup"><span>段落</span>${chip('sec', '', '全部段落')}${SECS.map(s => chip('sec', s, s)).join('')}</div>
 <div class="fgroup"><span>狀態</span>${chip('status', 'all', '全部')}${chip('status', 'new', '新增')}${chip('status', 'modified', '修改')}${chip('status', 'retained', '保留')}${chip('status', 'newmod', '新增＋修改')}</div>
 <div class="fgroup"><span>熟練度</span>${chip('mastery', 'all', '全部')}${chip('mastery', 'none', '尚未練習')}${chip('mastery', 'bad', '不熟')}${chip('mastery', 'shaky', '有點卡')}${chip('mastery', 'good', '熟練')}</div>
@@ -224,7 +228,7 @@ ${d.note ? `<div class="ci-note">${esc(d.note)}</div>` : ''}${d.template ? '<div
 <div class="topbar"><div class="l"><button class="iconbtn" id="fcHome" aria-label="結束">${ic('home')}</button><h2>快速複習</h2></div>
 <div class="r"><div class="prog"><b style="color:var(--ink)">${Math.min(CARD.done + (it.retry ? 0 : 1), CARD.base)} / ${CARD.base}</b>${retries ? `<span class="pill" style="padding:1px 8px;font-size:12px">補考 ${retries}</span>` : ''}<div class="bar"><i style="width:${CARD.done / CARD.base * 100}%"></i></div></div><button class="iconbtn" id="fcCheat" aria-label="完整話術庫">${ic('book')}</button></div></div>
 <div class="fc${CARD.flipped ? ' flipped' : ''}" id="fc" role="button" tabindex="0" aria-label="${CARD.flipped ? '卡片背面' : '點一下翻卡'}">
-<div class="fc-top"><img src="${IMG(ani + (CARD.flipped ? '-happy' : '-n'))}" alt=""><div style="display:flex;gap:6px;flex-wrap:wrap;flex:1"><span class="pill" style="background:var(--mint)">${esc(d.sec)}</span><span class="pill ${d.type === 'base' ? 'tagbase' : 'tagext'}">${d.type === 'base' ? '基本句' : '延伸句'}</span>${d.role === 'helper' ? '<span class="pill" style="background:var(--sky)">小幫手</span>' : ''}${d.status && d.status !== 'retained' ? `<span class="pill">${STATUS_ZH[d.status]}</span>` : ''}${it.retry ? '<span class="pill" style="background:#FDE3EA">補考</span>' : ''}</div>
+<div class="fc-top"><img src="${IMG(ani + (CARD.flipped ? '-happy' : '-n'))}" alt=""><div style="display:flex;gap:6px;flex-wrap:wrap;flex:1"><span class="pill" style="background:var(--mint)">${esc(d.sec)}</span><span class="pill ${d.type === 'base' ? 'tagbase' : 'tagext'}">${d.type === 'base' ? '基本句' : '延伸句'}</span><span class="pill dpill d-${d.duty || 'host1'}">${DUTY_ZH[d.duty] || '關主 1'}</span>${d.status && d.status !== 'retained' ? `<span class="pill">${STATUS_ZH[d.status]}</span>` : ''}${it.retry ? '<span class="pill" style="background:#FDE3EA">補考</span>' : ''}</div>
 <button class="iconbtn favbtn${fav ? ' on' : ''}" id="fcFav" aria-label="${fav ? '取消收藏' : '收藏'}" aria-pressed="${fav}">${ic('star')}</button></div>
 <p class="fc-sit">${esc(d.sit || d.zh)}</p>
 ${CARD.flipped ? back : front}
@@ -336,7 +340,7 @@ cheatItemHTML = function (k) {
   return `<div class="ci">
 <div class="ci-h"><span class="en">${esc(d.en)}</span><span class="ci-btns"><button class="iconbtn say" data-say="${esc(d.en)}" aria-label="播放發音">${ic('sound')}</button><button class="iconbtn favbtn${fav ? ' on' : ''}" data-fav="${k}" aria-label="${fav ? '取消收藏' : '收藏'}" aria-pressed="${fav}">${ic('star')}</button></span></div>
 <div class="ci-zh">${esc(d.zh)}</div>
-<div class="ci-tags"><span class="pill ${d.type === 'base' ? 'tagbase' : 'tagext'}">${d.type === 'base' ? '基本' : '延伸'}</span><span class="pill">${DUTY_ZH[d.duty] || (d.role === 'helper' ? '小幫手' : '關主')}</span>${d.status ? `<span class="pill">${STATUS_ZH[d.status]}</span>` : ''}${d.practice ? '<span class="pill" style="background:#E8E1F5">練習範例</span>' : ''}${isLive(k) ? '<span class="pill" style="background:#FFE2C2">現場</span>' : ''}${levelOf(k) ? `<span class="pill">${LEVEL_ZH[levelOf(k)]}</span>` : ''}</div>
+<div class="ci-tags"><span class="pill ${d.type === 'base' ? 'tagbase' : 'tagext'}">${d.type === 'base' ? '基本' : '延伸'}</span><span class="pill dpill d-${d.duty || 'host1'}">${DUTY_ZH[d.duty] || (d.role === 'helper' ? '小幫手' : '關主')}</span>${d.status ? `<span class="pill">${STATUS_ZH[d.status]}</span>` : ''}${d.practice ? '<span class="pill" style="background:#E8E1F5">練習範例</span>' : ''}${isLive(k) ? '<span class="pill" style="background:#FFE2C2">現場</span>' : ''}${levelOf(k) ? `<span class="pill">${LEVEL_ZH[levelOf(k)]}</span>` : ''}</div>
 <details class="ci-more"><summary>更多：情境、其他說法、說明</summary>
 <div class="ci-sit">情境：${esc(d.sit || '—')}</div>
 ${alts.length ? `<div class="ci-alt"><span class="ci-alt-l">也可以說</span>${alts.map(a => `<div class="ci-alt-row"><span class="en">${esc(a)}</span><button class="iconbtn say sm" data-say="${esc(a)}" aria-label="播放發音">${ic('sound')}</button></div>`).join('')}</div>` : ''}
@@ -523,11 +527,15 @@ function liveLineHTML(k, opts = {}) {
   if (k === 'firstright') extra = `<div class="lv-toggle">${['A', 'B'].map(x => `<button class="pill${lctx().tieWinner === x ? ' on' : ''}" data-tw="${x}">Team ${x} 先全對</button>`).join('')}</div>`;
   const kw = !opts.full && cfg.read === 'kw' ? kwText(k) : null;
   const uid = opts.uid || k;
+  const du = (LINES[k] || DYN_CHEAT[k] || {}).duty || 'host1';
+  const focus = cfg.focus || 'all';
+  const dcls = ` d-${du}${focus !== 'all' && du !== focus && du !== 'shared' ? ' dim' : ''}`;
+  const dtag = `<span class="dtag d-${du}">${DUTY_ZH[du]}</span>`;
   if (kw && !(LV && LV.open && LV.open.has(uid))) {
-    return `<button class="lv-line lv-kw${opts.small ? ' small' : ''}" data-open="${esc(uid)}" aria-expanded="false"><span class="lv-kwzh">${esc(kw.zh)}</span><span class="lv-kwen en">${esc(kw.en)}</span><span class="lv-kwmore">點一下看完整英文</span></button>${k === 'firstright' ? extra : ''}`;
+    return `<button class="lv-line lv-kw${opts.small ? ' small' : ''}${dcls}" data-open="${esc(uid)}" aria-expanded="false">${dtag}<span class="lv-kwzh">${esc(kw.zh)}</span><span class="lv-kwen en">${esc(kw.en)}</span><span class="lv-kwmore">點一下看完整英文</span></button>${k === 'firstright' ? extra : ''}`;
   }
   const closeBtn = kw ? `<button class="lv-kwclose" data-open="${esc(uid)}" aria-expanded="true">收回關鍵字</button>` : '';
-  return `<div class="lv-line${opts.small ? ' small' : ''}">${act && !opts.small ? `<div class="lv-act">▸ ${esc(act)}</div>` : ''}<div class="lv-en en">${esc(t.en)}</div>${cfg.zh && t.zh ? `<div class="lv-zh">${esc(t.zh)}</div>` : ''}${extra}${closeBtn}</div>`;
+  return `<div class="lv-line${opts.small ? ' small' : ''}${dcls}">${dtag}${act && !opts.small ? `<div class="lv-act">▸ ${esc(act)}</div>` : ''}<div class="lv-en en">${esc(t.en)}</div>${cfg.zh && t.zh ? `<div class="lv-zh">${esc(t.zh)}</div>` : ''}${extra}${closeBtn}</div>`;
 }
 function renderLiveEntry() {
   CARD = null; window.__rerender = null;
@@ -552,9 +560,9 @@ ${st.started ? `<div class="card" style="display:flex;flex-direction:column;gap:
   $('#leBack').onclick = renderStart;
   $('#leQuick').onclick = () => { cfg.mode = 'quick'; save(); openLive(); };
   document.querySelectorAll('.cset').forEach(b => b.onclick = () => { const o = b.dataset.obj === 'db' ? DB : cfg; const v = b.dataset.v; o[b.dataset.g] = v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? +v : v; if (b.dataset.g === 'role') ROLE = DB.role; save(); renderLiveEntry(); });
-  const fresh = () => { DB.liveState = Object.assign(LS_DEFAULT(), { started: true }); save(); };
+  const fresh = (resetTimer) => { DB.liveState = Object.assign(LS_DEFAULT(), { started: true }); if (resetTimer) DB.groupTimer = { start: null, seen: -1 }; save(); };
   if ($('#leResume')) $('#leResume').onclick = () => enterLive();
-  if ($('#leNew')) $('#leNew').onclick = () => { if (confirm('開始下一組學生？會清除這一組的回合、題號、計分和勝負結果（練習紀錄不受影響）。')) { fresh(); enterLive(); } };
+  if ($('#leNew')) $('#leNew').onclick = () => { if (confirm('開始下一組學生？會清除這一組的回合、題號、計分、勝負結果和本梯計時（練習紀錄不受影響）。')) { fresh(true); enterLive(); } };
   $('#leStart').onclick = () => { if (st.started && !confirm('從頭開始會清除目前這一組的回合、題號、計分和勝負結果，確定嗎？')) return; fresh(); enterLive(); };
   $('#leSkip').onclick = () => { lsGet().started = true; save(); LV = { overlay: 'nav', open: new Set() }; enterLive(true); };
   window.scrollTo(0, 0);
@@ -644,8 +652,9 @@ ${FLOW_SECS.includes(st.sec) ? `<div class="lv-row"><span>顯示</span><button c
 <button class="lv-read" id="lvMode" aria-label="切換到主持速查">完整<small>流程</small></button>
 <button class="lv-read" id="lvRead" aria-label="切換閱讀方式">${cfg.read === 'kw' ? '關鍵字' : '全文'}<small>閱讀方式</small></button>
 <button class="lv-emg" id="lvEmg">臨時狀況</button>
+${groupTimerHTML()}
 </div>
-<div class="lv-body">${tools}${body}${score}
+<div class="lv-body">${focusHTML()}${tools}${body}${score}
 ${more.length ? `<details class="lv-more"${st.more ? ' open' : ''}><summary>展開更多話術（${more.length}）</summary>${more.map(k => liveLineHTML(k, { small: true, uid: 'm:' + k })).join('')}</details>` : ''}
 ${qNav}</div>
 <nav class="lv-nav"><button id="lvPrev" ${secIdx <= 0 ? 'disabled' : ''} aria-label="上一段">‹ ${secIdx > 0 ? esc(SEC_SHORT(SECS[secIdx - 1])) : ''}</button><button id="lvMenu" class="mid">段落選單</button><button id="lvNext" ${secIdx >= 10 ? 'disabled' : ''} aria-label="下一段">${secIdx < 10 ? esc(SEC_SHORT(SECS[secIdx + 1])) : ''} ›</button></nav>
@@ -732,7 +741,7 @@ function bindLive() {
     document.querySelectorAll('.navb').forEach(b => b.onclick = () => go(b.dataset.sec));
     document.querySelectorAll('.ovsm').forEach(b => b.onclick = () => { cfg.scoreMode = b.dataset.sm; save(); renderLive(); });
     if ($('#ovFlow')) $('#ovFlow').onclick = () => { st.view = 'flow'; go('06 出題'); };
-    if ($('#ovReset')) $('#ovReset').onclick = () => { if (confirm('開始下一組學生？會清除這一組的回合、題號、計分和勝負結果。字體、角色和練習紀錄都會保留。')) { DB.liveState = Object.assign(LS_DEFAULT(), { started: true }); save(); LV.overlay = null; LV.open = new Set(); renderLive(); window.scrollTo(0, 0); } };
+    if ($('#ovReset')) $('#ovReset').onclick = () => { if (confirm('開始下一組學生？會清除這一組的回合、題號、計分、勝負結果和本梯計時。字體、角色和練習紀錄都會保留。')) { DB.liveState = Object.assign(LS_DEFAULT(), { started: true }); DB.groupTimer = { start: null, seen: -1 }; save(); LV.overlay = null; LV.open = new Set(); renderLive(); window.scrollTo(0, 0); } };
   }
   updateTimerLabel();
 }
@@ -757,7 +766,7 @@ function renderQuick() {
   if (!LV.open) LV.open = new Set();
   LIVE_CTX = quickCtx();
   const sec = q.sec;
-  const line = k => { const h = liveLineHTML(k, { uid: 'q:' + k }); const du = (LINES[k] || DYN_CHEAT[k] || {}).duty; return du === 'host2' || du === 'helper' ? h.replace(/^<(div|button) class="lv-line/, `<$1 data-duty="${DUTY_ZH[du]}" class="lv-line duty`) : h; };
+  const line = k => liveLineHTML(k, { uid: 'q:' + k });
   let tools = '', body = '';
   if (sec === '05 觀察') tools = `<div class="qk-chips"><span>回合</span>${[1, 2, 3].map(r => `<button class="lvb${q.round === r ? ' on' : ''}" data-qround="${r}">${r}</button>`).join('')}</div>`;
   if (['06 出題', '12 臨時狀況'].includes(sec)) tools = `<div class="qk-chips"><span>這題幾色</span>${[2, 3, 4, 5, 6].map(n => `<button class="lvb${q.nc === n ? ' on' : ''}" data-qnc="${n}">${n}</button>`).join('')}<button class="lvb${q.nc ? '' : ' on'}" data-qnc="0">不指定</button></div>`;
@@ -778,9 +787,10 @@ function renderQuick() {
 <button class="lv-read" id="qkRead" aria-label="切換閱讀方式">${cfg.read === 'kw' ? '關鍵字' : '全文'}<small>閱讀方式</small></button>
 <button class="lv-emg" id="qkEmg">臨時狀況</button>
 </div>
+${groupTimerHTML()}
 <nav class="qk-secs" aria-label="段落">${SECS.map(s => `<button class="qk-sec${s === sec ? ' on' : ''}${s === '12 臨時狀況' ? ' emg' : ''}" data-qsec="${s}" aria-current="${s === sec}"><b>${s.slice(0, 2)}</b>${esc(QSEC_LABEL(s))}</button>`).join('')}</nav>
 </div>
-<div class="lv-body qk-body">${tools}${body}
+<div class="lv-body qk-body">${focusHTML()}${tools}${body}
 ${i < 11 ? `<button class="btn qk-next" data-qsec="${SECS[i + 1]}">下一段：${esc(SECS[i + 1])} ›</button>` : ''}</div>
 ${LV.overlay === 'emg' ? overlayHTML() : ''}
 </div>`;
@@ -807,6 +817,66 @@ function bindQuick() {
     document.querySelectorAll('.lv-sheet [data-emg]').forEach(b => b.onclick = () => { LV.emg = +b.dataset.emg; renderQuick(); });
   }
 }
+
+/* =========================================================
+   V5.3：本梯計時（每組來時按開始，時間點到了提醒進下一段）
+   ========================================================= */
+const mmss = sec => { const a = Math.abs(Math.floor(sec)); return `${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`; };
+function gtState() {
+  const g = DB.groupTimer || (DB.groupTimer = { start: null, seen: -1 });
+  if (!g.start) return { on: false };
+  const el = (Date.now() - g.start) / 1000;
+  let idx = GROUP_PLAN.findIndex(p => el < p.end); if (idx < 0) idx = GROUP_PLAN.length;
+  return { on: true, el, idx, seg: GROUP_PLAN[idx], over: el >= GROUP_TOTAL };
+}
+function gtInner() {
+  const s = gtState();
+  if (!s.on) return `<button class="gt-start" data-gt="start">▶ 本梯開始計時（12 分鐘）</button>`;
+  const pct = Math.min(100, s.el / GROUP_TOTAL * 100);
+  const marks = GROUP_PLAN.slice(0, -1).map(p => `<i style="left:${p.end / GROUP_TOTAL * 100}%"></i>`).join('');
+  const label = s.over ? `<b class="gt-over">超時 ${mmss(s.el - GROUP_TOTAL)}</b>` : `<b>${esc(s.seg.name)}</b><small>目標 ${mmss(s.seg.end)} 前完成・還有 ${mmss(s.seg.end - s.el)}</small>`;
+  return `<div class="gt-run${s.over ? ' over' : ''}"><span class="gt-time en">${mmss(s.el)}</span><span class="gt-info">${label}</span><button class="gt-reset" data-gt="reset" aria-label="重設本梯計時">重設</button><div class="gt-bar"><span style="width:${pct}%"></span>${marks}</div></div>`;
+}
+const groupTimerHTML = () => `<div class="gt" id="gtBox">${gtInner()}</div><div class="gt-alert" id="gtAlert" role="alert" hidden></div>`;
+let gtLast = null;
+function gtBeep() {
+  try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = new C(); const o = c.createOscillator(); const g = c.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .25); setTimeout(() => { try { c.close(); } catch (e) { /* ignore */ } }, 600); } catch (e) { /* ignore */ }
+}
+function gtAlert(msg) {
+  const el = $('#gtAlert'); if (el) { el.textContent = msg; el.hidden = false; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 9000); }
+  if (DB.liveCfg.vibrate !== false && navigator.vibrate) { try { navigator.vibrate([250, 120, 250]); } catch (e) { /* ignore */ } }
+  if (DB.liveCfg.beep) gtBeep();
+}
+function gtTick() {
+  const box = $('#gtBox'); const s = gtState(); const g = DB.groupTimer;
+  if (s.on) {
+    const key = s.over ? GROUP_PLAN.length : s.idx;
+    if (g.seen == null || g.seen < 0) { g.seen = key; save(); }
+    else if (key > g.seen) {
+      g.seen = key; save();
+      if (s.over) gtAlert('⏰ 12 分鐘到了！請收尾：頒獎、道別、收手環');
+      else gtAlert(`⏰ ${mmss(GROUP_PLAN[key].t)}：該進入「${GROUP_PLAN[key].name}」了`);
+    }
+  }
+  if (box) { const html = gtInner(); if (box.innerHTML !== html) box.innerHTML = html; }
+}
+setInterval(gtTick, 500);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-gt]'); if (!b) return;
+  if (b.dataset.gt === 'start') { DB.groupTimer = { start: Date.now(), seen: 0 }; save(); gtTick(); }
+  if (b.dataset.gt === 'reset' && confirm('重設本梯計時？（下一組來時再按開始）')) { DB.groupTimer = { start: null, seen: -1 }; save(); const a = $('#gtAlert'); if (a) a.hidden = true; gtTick(); }
+});
+/* 關主 1／關主 2 分開練習：其他人的句子變淡 */
+function focusHTML() {
+  const f = DB.liveCfg.focus || 'all';
+  const b = (v, l) => `<button class="lvb fbtn${f === v ? ' on' : ''}${v !== 'all' ? ' d-' + v : ''}" data-focus="${v}">${l}</button>`;
+  return `<div class="qk-chips focus"><span>我是</span>${b('all', '看全部')}${b('host1', '關主 1')}${b('host2', '關主 2')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-focus]'); if (!b) return;
+  DB.liveCfg.focus = b.dataset.focus; save();
+  const y = window.scrollY; if (document.querySelector('.live.quick')) renderQuick(); else if (document.querySelector('.live')) renderLive(); window.scrollTo(0, y);
+});
 
 let lvEnd = 0;
 function startLiveTimer(sec) {
@@ -881,6 +951,8 @@ ${sw('stGram', DB.grammarOn, '答完檢查文法（預設關閉）', '開啟後�
 <div class="card setcard"><b>現場小抄</b>
 <div class="fgroup"><span>字體</span>${seg('font', 'm', '大', DB.liveCfg)}${seg('font', 'l', '特大', DB.liveCfg)}${seg('font', 'xl', '超大', DB.liveCfg)}</div>
 <div class="fgroup"><span>中文</span>${seg('zh', true, '顯示', DB.liveCfg)}${seg('zh', false, '隱藏', DB.liveCfg)}</div>
+${sw('stVib', DB.liveCfg.vibrate !== false, '本梯計時：時間點到了震動提醒', 'vibrate' in navigator ? '這台裝置可以震動。' : '這台裝置不支援網頁震動（iPhone、iPad 都不支援），只會用畫面閃爍提醒。')}
+${sw('stBeep', !!DB.liveCfg.beep, '本梯計時：時間點到了發出提示音', '短短「嗶」一聲，不是語音；預設關閉。')}
 ${sw('stWake', DB.liveCfg.wake, '現場模式防止螢幕休眠', 'wakeLock' in navigator ? '這個瀏覽器支援，進入現場小抄時啟用。' : '⚠ 這個瀏覽器不支援防休眠，請到手機設定暫時延長自動鎖定時間。')}</div>
 <div class="card setcard"><b>練習紀錄</b>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="stExp">匯出 JSON</button><button class="btn" id="stImp">匯入 JSON</button><input type="file" id="stFile" accept="application/json,.json" class="sr"></div>
@@ -897,6 +969,8 @@ ${sw('stWake', DB.liveCfg.wake, '現場模式防止螢幕休眠', 'wakeLock' in 
   if ($('#kb')) $('#kb').onclick = () => setKeyboardMode('manual');
   if ($('#stWeb')) $('#stWeb').onclick = () => { DB.micMode = null; S.srBlocked = false; save(); renderSettings(); };
   $('#stGram').onchange = e => { if (e.target.checked && !confirm('開啟後，你在情境模擬輸入的英文句子會傳送到外部服務 LanguageTool 做文法檢查。確定開啟？')) { e.target.checked = false; return; } DB.grammarOn = e.target.checked; save(); };
+  $('#stVib').onchange = e => { DB.liveCfg.vibrate = e.target.checked; save(); };
+  $('#stBeep').onchange = e => { DB.liveCfg.beep = e.target.checked; save(); if (e.target.checked) gtBeep(); };
   $('#stWake').onchange = e => { DB.liveCfg.wake = e.target.checked; save(); };
   $('#stExp').onclick = exportData;
   $('#stImp').onclick = () => $('#stFile').click();
