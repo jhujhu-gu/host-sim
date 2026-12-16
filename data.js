@@ -698,17 +698,19 @@ const TEAM_SPLIT = { 5: [2, 3], 6: [3, 3] };
   mod('have20', { en: 'You have twenty seconds to remember the colors.', zh: '你們有二十秒記住這些顏色。', sit: '說明觀察時間（規則④）。' });
   mod('thenbw', { en: 'Then, I will show you a black and white logo.', zh: '接著，我會展示一個黑白的 Logo。', sit: '拿起黑白題卡說明（規則⑤）。' });
   mod('tellhow', { en: 'I will tell you how many colors it has.', zh: '我會告訴你們它有幾種顏色。', sit: '說明會告訴他們顏色數量（規則⑥）。' });
-  mod('have10', { en: 'You have ten seconds to choose your colors.', zh: '你們有十秒鐘選擇顏色。', sit: '說明作答時間：十秒內選好顏色（規則⑦）。' });
-  add('givehelper', '03 規則', 'base', 'Give them to your helper before time is up.', '時間到之前把顏色交給小幫手。', '說明選好的手環要在時間到之前交給自己隊的小幫手（規則⑧）。時間到後小幫手就不再收。', { alts: ['Give your colors to your helper before time is up.', 'Give your colors to our helper.'] });
+  mod('have10', { en: 'You have ten seconds to choose your colors.', zh: '你們有十秒鐘選擇顏色。', sit: '說明作答時間：十秒內選好顏色（規則⑧）。' });
+  add('eightcolors', '03 規則', 'base', 'There are eight colors on your table.', '你們桌上有八種顏色。', '指著桌上的八支顏色，讓學生知道等一下要從桌上選（規則⑦）。', { alts: ['These are your colors.', 'You have eight colors on your table.'] });
+  tabAdd('03 規則', 'tellhow', 'eightcolors');
+  add('givehelper', '03 規則', 'base', 'Give them to your helper.', '把它們交給小幫手。', '說明選好的顏色要交給自己隊的小幫手（規則⑨）。時間到後小幫手就不再收。', { alts: ['Give your colors to your helper.', 'Give them to your helper before time is up.'] });
   tabAdd('03 規則', 'have10', 'givehelper');
   mod('raisehand', { en: 'Pick the correct colors from the table.', zh: '從桌上選出正確的顏色。', sit: '一邊示範從桌上拿起手環一邊說（選用）。' });
   mod('eachhand', { en: 'You can work together.', zh: '你們可以一起合作。', sit: '提醒大家可以和隊友一起討論（選用）。' });
-  mod('onepoint', { en: 'One point for each correct color.', zh: '每答對一個顏色得一分。', sit: '說明計分（規則⑨）。' });
-  mod('nominus', { en: 'No points off for wrong answers.', zh: '答錯不扣分。', sit: '說明答錯不扣分（規則⑩）。' });
+  mod('onepoint', { en: 'One point for each correct color.', zh: '每答對一個顏色得一分。', sit: '說明計分（規則⑩）。' });
+  mod('nominus', { en: 'No points off for wrong answers.', zh: '答錯不扣分。', sit: '說明答錯不扣分（規則⑪）。' });
   mod('whitecounts', { en: 'White counts too.', zh: '白色也算。' });
   mod('morewins', { en: 'The team with the most points wins.', zh: '得分最高的隊伍獲勝。' });
   // 04 熱身
-  mod('practice', { en: "Let's try a practice question.", zh: '我們先試一道練習題。', sit: '規則說完了，帶一題練習題（規則⑪）。' });
+  mod('practice', { en: "Let's try a practice question.", zh: '我們先試一道練習題。', sit: '規則說完了，帶一題練習題（規則⑫）。' });
   add('practiceq', '04 熱身', 'base', "Here's the practice question.", '這是練習題。', '觀察完了，舉起熱身題的黑白題卡。');
   tabAdd('04 熱身', 'nopoints', 'practiceq');
   mod('realgame', { en: "Great! Let's start the game!", zh: '很好！正式開始遊戲！' });
@@ -766,7 +768,7 @@ const TEAM_SPLIT = { 5: [2, 3], 6: [3, 3] };
   // 動作提示與關鍵字
   Object.assign(LIVE_ACT, {
     standA: '指著 A 隊的桌子', standB: '指著 B 隊的桌子', colorgame: '面向兩隊，開始介紹', firstlook: '拿起彩色觀察板', thenbw: '拿起黑白題卡',
-    have10: '說明規則，不要喊開始', givehelper: '指著小幫手', look20: '舉起彩色觀察板', practiceq: '舉起熱身題黑白卡', sec10: '接著喊 Ready? Set, go!',
+    eightcolors: '指向桌上的八支顏色', have10: '說明規則，不要喊開始', givehelper: '指著小幫手', look20: '舉起彩色觀察板', practiceq: '舉起熱身題黑白卡', sec10: '接著喊 Ready? Set, go!',
     keepup: '小幫手停止收手環', showcolors: '請小幫手展示兩隊答案', colors: '翻到彩色面，念答案', brand: '答案後緊接一句品牌介紹，再讓關主 2 報分',
     points: '關主 2 報分，小幫手記錄', handsdown: '小幫手把手環放回桌上', nextq: '小幫手放回手環後', endround: '第三題計分完', roundready: '看兩隊都回到桌前',
   });
@@ -774,9 +776,9 @@ const TEAM_SPLIT = { 5: [2, 3], 6: [3, 3] };
   Object.assign(LIVE_KW, {
     maketeams: ['分成兩隊', 'Make two teams'], standA: ['A 隊站這裡', 'Team A · here'], standB: ['B 隊站那裡', 'Team B · over there'], grouping: ['指定人數（選用）', 'Two here · three there'],
     colorgame: ['① 色彩記憶遊戲', 'Color memory game'], rememberlogos: ['② 記住品牌顏色', 'Colors of famous logos'], onehelper: ['每隊一位小幫手', 'One helper'],
-    firstlook: ['③ 看彩色板', 'Color board'], have20: ['④ 二十秒記憶', 'Twenty seconds'], thenbw: ['⑤ 展示黑白圖', 'Black and white logo'], tellhow: ['⑥ 告知顏色數量', 'How many colors it has'],
-    have10: ['⑦ 十秒選色', 'Ten seconds · choose'], givehelper: ['⑧ 交給小幫手', 'Give them · before time is up'], onepoint: ['⑨ 答對得分', 'One point'], nominus: ['⑩ 答錯不扣分', 'No points off'],
-    whitecounts: ['白色也算', 'White counts too'], morewins: ['最高分獲勝', 'Most points wins'], practice: ['⑪ 進行練習題', 'Practice question'], practiceq: ['這是練習題', "Here's the practice question"],
+    firstlook: ['③ 看彩色板', 'Color board'], have20: ['④ 二十秒記憶', 'Twenty seconds'], thenbw: ['⑤ 展示黑白圖', 'Black and white logo'], tellhow: ['⑥ 告知顏色數量', 'How many colors it has'], eightcolors: ['⑦ 桌上八色', 'Eight colors · table'],
+    have10: ['⑧ 十秒選色', 'Ten seconds · choose'], givehelper: ['⑨ 交給小幫手', 'Give them · helper'], onepoint: ['⑩ 答對得分', 'One point'], nominus: ['⑪ 答錯不扣分', 'No points off'],
+    whitecounts: ['白色也算', 'White counts too'], morewins: ['最高分獲勝', 'Most points wins'], practice: ['⑫ 進行練習題', 'Practice question'], practiceq: ['這是練習題', "Here's the practice question"],
     realgame: ['正式開始', "Let's start the game"], look20: ['看彩色板', 'Look · color board'], timesup: ['倒數、時間到', "5-4-3-2-1 · Time's up"],
     qintro: ['出題', "Here's the question"], sec10: ['十秒', 'Ten seconds'], keepup: ['時間到', "3-2-1 · Time's up"], nochanges: ['不能再改', 'No more changes'],
     handsoff: ['不要碰道具', 'Hands off'], showcolors: ['請小幫手展示', 'Helpers, show us'], choosecolors: ['選顏色', 'Choose your colors'], givecolors: ['交給小幫手', 'Give to your helper'],
@@ -791,7 +793,7 @@ const TEAM_SPLIT = { 5: [2, 3], 6: [3, 3] };
   const Q = {
     '01 開場': [['hello', 'welcome', 'maketeams', 'standA', 'standB'], ['grouping']],
     '02 介紹': [['colorgame', 'rememberlogos'], ['onehelper', 'eachhand']],
-    '03 規則': [['firstlook', 'have20', 'thenbw', 'tellhow', 'have10', 'givehelper', 'onepoint', 'nominus', 'whitecounts', 'morewins'], ['raisehand', 'onehelper', 'eachhand', 'onepersonmore']],
+    '03 規則': [['firstlook', 'have20', 'thenbw', 'tellhow', 'eightcolors', 'have10', 'givehelper', 'onepoint', 'nominus', 'whitecounts', 'morewins'], ['raisehand', 'onehelper', 'eachhand', 'onepersonmore']],
     '04 熱身': [['practice', 'nopoints', 'look20', 'have20', 'readyobs', 'timesup', 'practiceq', 'hascolors', 'sec10', 'readygo2', 'keepup', 'nochanges', 'check', 'colors', 'realgame'], ['goodjob']],
     '05 觀察': [['round', 'look20', 'have20', 'readyobs', 'timesup'], ['left10']],
     '06 出題': [['qintro', 'hascolors', 'sec10', 'readygo2', 'keepup', 'nochanges'], ['choosecolors', 'givecolors', 'upto', 'five', 'handsoff', 'showcolors']],

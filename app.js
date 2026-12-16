@@ -102,6 +102,7 @@ function genHost(opts = {}) {
   push(L('have20'), { host: 'point', board: warm.colors, side: { kind: 'hourglass' } });
   push(L('thenbw'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: false } });
   push(L('tellhow'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: false } });
+  push(L('eightcolors'), { host: 'point', raise: { colors: warm.colors } });
   push(L('have10'), { host: 'point', side: { kind: 'hourglass' } });
   push(L('givehelper'), { host: 'point', raise: { colors: warm.colors } });
   if (ex(.5)) push(L('raisehand'), { host: 'point', raise: { colors: warm.colors } });

@@ -5,7 +5,7 @@
    沿用 app.js 的資料庫（DB）、朗讀（speak）、圖示（ic）與情境模擬
    © 2026 啾啾菇
    ========================================================= */
-const APP_VERSION = '5.5.0';
+const APP_VERSION = '5.5.1';
 const SECS = CHEAT_TABS.map(t => t.name);
 const SEC_SHORT = s => s.replace(/^\d+\s*/, '');
 const LEVEL_ZH = { bad: '說不出來', shaky: '有點卡', good: '很順利' };
@@ -805,7 +805,7 @@ ${LV.overlay === 'emg' ? overlayHTML() : ''}
   bindQuick();
 }
 function memoryStripHTML() {
-  const steps = ['色彩記憶遊戲', '記住品牌顏色', '看彩色板', '二十秒記憶', '展示黑白圖', '告知顏色數量', '十秒選色', '交給小幫手', '答對得分', '答錯不扣分', '進行練習題'];
+  const steps = ['色彩記憶遊戲', '記住品牌顏色', '看彩色板', '二十秒記憶', '展示黑白圖', '告知顏色數量', '桌上八色', '十秒選色', '交給小幫手', '答對得分', '答錯不扣分', '進行練習題'];
   return `<div class="memstrip"><b>開場規則記憶順序</b><span class="muted">（規則說明時不喊 Ready? Set, go!／Time's up!）</span><ol>${steps.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
 }
 function bindQuick() {
