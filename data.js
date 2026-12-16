@@ -48,29 +48,31 @@ const LINES = {
   playgame: {"sec": "01 開場", "type": "base", "role": "host", "en": "Let's play a game!", "zh": "我們來玩個遊戲吧！", "alts": [], "sit": "告訴大家：我們要開始玩遊戲囉！", "status": "retained", "order": 4},
   maketeams: {"sec": "01 開場", "type": "base", "role": "host", "en": "Let's split into two teams.", "zh": "我們分成兩隊吧！", "alts": ["Let's make two teams."], "sit": "要開始分組了，先告訴大家要分成兩隊。", "status": "modified", "order": 5},
   teams: {"sec": "01 開場", "type": "base", "role": "host", "en": "You're Team A. And you're Team B.", "zh": "你們是 A 隊，你們是 B 隊。", "alts": ["This is Team A. This is Team B.", "You're Team A, and you're Team B."], "sit": "分好兩邊了，指著左右兩群告訴他們隊名。", "status": "retained", "order": 7},
-  helpers: {"sec": "02 手環", "type": "base", "role": "host", "en": "Our helpers will help you put on your wristbands.", "zh": "我們的小幫手會協助你們戴上手環。", "alts": ["Our helpers will give you wristbands."], "sit": "接下來要戴手環。告訴大家：小幫手會依照配色卡協助他們戴手環。", "status": "retained", "order": 1, "rev52": true},
-  line: {"sec": "02 手環", "type": "base", "role": "helper", "en": "Please stand in a line.", "zh": "請排成一排。", "alts": [], "sit": "這一隊圍成一團在看手環。請他們先排成一排。", "status": "retained", "order": 2},
-  eachhand: {"sec": "02 手環", "type": "base", "role": "helper", "en": "Only one wristband on each wrist.", "zh": "每隻手腕只能戴一個手環。", "alts": ["One on each wrist."], "sit": "他拿著兩個手環，不知道要怎麼戴。告訴他一隻手腕只戴一個。", "status": "retained", "order": 4, "rev52": true},
-  either: {"sec": "02 手環", "type": "ext", "role": "helper", "en": "Either wrist is fine.", "zh": "戴在哪一手都可以。", "alts": [], "sit": "他只有一個手環，問你要戴哪一手。告訴他哪一手都可以。", "status": "retained", "order": 5},
-  remember: {"sec": "02 手環", "type": "ext", "role": "helper", "en": "Remember your colors!", "zh": "記住自己的顏色喔！", "alts": ["Please remember your colors!"], "sit": "全隊都戴好了。提醒大家記住自己的顏色！", "status": "retained", "order": 6},
-  choose: {"sec": "02 手環", "type": "ext", "role": "helper", "en": "Each person takes one row on the color card.", "zh": "每個人對應配色卡上的一列。", "alts": ["Please pick a row on the color card."], "sit": "下一隊來了，還沒決定誰對應配色卡的哪一列（顏色已經固定）。請他們每人選一列。", "status": "retained", "order": 7, "rev52": true},
-  lookcard: {"sec": "02 手環", "type": "ext", "role": "helper", "en": "Please follow this color card.", "zh": "請依照這張配色卡。", "alts": ["Look at the color card."], "sit": "有人搞不清楚自己該戴哪個顏色。指著配色卡，請大家照著配色卡戴。", "status": "retained", "order": 8, "rev52": true},
-  ready: {"sec": "02 手環", "type": "base", "role": "host", "en": "Is everyone ready?", "zh": "大家都準備好了嗎？", "alts": [], "sit": "小幫手發完手環了，問大家準備好了沒。", "status": "retained", "order": 9},
-  takebands: {"sec": "02 手環", "type": "base", "role": "host", "en": "Each person gets one or two wristbands.", "zh": "每個人會拿到一至兩個手環。", "alts": [], "sit": "說明手環數量：每個人會拿到一到兩個（依配色卡分配，不是自己挑）。", "status": "new", "order": 10, "rev52": true},
-  allcolorsteam: {"sec": "02 手環", "type": "base", "role": "helper", "en": "Make sure your team has all eight colors.", "zh": "請確認你們這隊有全部八種顏色。", "alts": ["Make sure your team has all the colors."], "sit": "手環發完了，請大家確認隊伍裡每一種顏色都有。", "status": "new", "order": 11},
+  helpers: {"sec": "02 介紹", "type": "base", "role": "host", "en": "These are your color wristbands.", "zh": "這些是你們的彩色手環。", "alts": ["These are your colors."], "sit": "兩隊桌上各放好一套八色拍拍圈。指著桌面，告訴大家這些就是作答用的彩色手環（不用戴）。", "status": "retained", "order": 1, "rev52": true, "rev54": true},
+  line: {"sec": "02 介紹", "type": "base", "role": "helper", "en": "Please stand in a line.", "zh": "請排成一排。", "alts": [], "sit": "這一隊圍成一團在看手環。請他們先排成一排。", "status": "retained", "order": 2, "retired": true, "note": "V5.4 起不用：學生不再配戴手環，改從桌面選色", "rev54": true},
+  eachhand: {"sec": "02 介紹", "type": "base", "role": "host", "en": "You can work together as a team.", "zh": "你們可以全隊一起討論。", "alts": ["Work together as a team!"], "sit": "提醒大家：作答時可以和隊友一起討論、一起選顏色。", "status": "retained", "order": 4, "rev52": true, "rev54": true},
+  either: {"sec": "02 介紹", "type": "ext", "role": "helper", "en": "Either wrist is fine.", "zh": "戴在哪一手都可以。", "alts": [], "sit": "他只有一個手環，問你要戴哪一手。告訴他哪一手都可以。", "status": "retained", "order": 5, "retired": true, "note": "V5.4 起不用：學生不再配戴手環，改從桌面選色", "rev54": true},
+  remember: {"sec": "02 介紹", "type": "ext", "role": "helper", "en": "Remember your colors!", "zh": "記住自己的顏色喔！", "alts": ["Please remember your colors!"], "sit": "全隊都戴好了。提醒大家記住自己的顏色！", "status": "retained", "order": 6, "retired": true, "note": "V5.4 起不用：學生不再配戴手環，改從桌面選色", "rev54": true},
+  choose: {"sec": "02 介紹", "type": "ext", "role": "helper", "en": "Each person takes one row on the color card.", "zh": "每個人對應配色卡上的一列。", "alts": ["Please pick a row on the color card."], "sit": "下一隊來了，還沒決定誰對應配色卡的哪一列（顏色已經固定）。請他們每人選一列。", "status": "retained", "order": 7, "rev52": true, "retired": true, "note": "V5.4 起不用：學生不再配戴手環，改從桌面選色", "rev54": true},
+  lookcard: {"sec": "02 介紹", "type": "ext", "role": "helper", "en": "Please follow this color card.", "zh": "請依照這張配色卡。", "alts": ["Look at the color card."], "sit": "有人搞不清楚自己該戴哪個顏色。指著配色卡，請大家照著配色卡戴。", "status": "retained", "order": 8, "rev52": true, "retired": true, "note": "V5.4 起不用：學生不再配戴手環，改從桌面選色", "rev54": true},
+  ready: {"sec": "02 介紹", "type": "base", "role": "host", "en": "Is everyone ready?", "zh": "大家都準備好了嗎？", "alts": [], "sit": "小幫手發完手環了，問大家準備好了沒。", "status": "retained", "order": 9},
+  takebands: {"sec": "02 介紹", "type": "base", "role": "host", "en": "Each team has eight colors.", "zh": "每隊都有八種顏色。", "alts": ["Each team has all eight colors."], "sit": "指著兩隊的桌面：每隊桌上都有一套完整的八色拍拍圈。", "status": "new", "order": 10, "rev52": true, "rev54": true},
+  yourtable: {"sec": "02 介紹", "type": "base", "role": "helper", "en": "This is your table. Here are your eight colors.", "zh": "這是你們的桌子，這裡有八種顏色。", "alts": ["Here are your eight colors."], "sit": "帶一隊學生走到他們的桌子前，告訴他們桌上的八色拍拍圈是他們的。", "status": "new", "order": 3, "rev54": true, "source": "v54"},
+  allcolorsteam: {"sec": "02 介紹", "type": "base", "role": "helper", "en": "Make sure your team has all eight colors.", "zh": "請確認你們這隊有全部八種顏色。", "alts": ["Make sure your team has all the colors."], "sit": "每一梯開始前，確認兩隊桌上的八色拍拍圈都在，沒有少。", "status": "new", "order": 11, "rev54": true},
   showhow: {"sec": "03 規則", "type": "base", "role": "host", "en": "OK! Let me show you how to play.", "zh": "好！我來示範怎麼玩。", "alts": [], "sit": "準備開始說明規則，先告訴大家你要示範怎麼玩。", "status": "retained", "order": 1},
   gamename: {"sec": "03 規則", "type": "ext", "role": "host", "en": "This game is called Brand Color Challenge.", "zh": "這個遊戲叫做品牌色彩挑戰。", "alts": [], "sit": "介紹這個遊戲的名字。", "status": "retained", "order": 2},
   firstlook: {"sec": "03 規則", "type": "base", "role": "host", "en": "First, look at these logos. Try to remember their colors.", "zh": "首先，看看這些 Logo。試著記住它們的顏色。", "alts": ["First, look at the color board and remember the colors.", "First, look at these logos and remember their colors."], "sit": "指著彩色觀察板，說明第一步：先看板子上的 Logo，把顏色記起來。", "status": "retained", "order": 3},
   have20: {"sec": "03 規則", "type": "base", "role": "host", "en": "You have twenty seconds.", "zh": "你們有 20 秒。", "alts": ["You have 20 seconds."], "sit": "比出計時的手勢，說明觀察時間有多長。", "status": "retained", "order": 4},
   thenbw: {"sec": "03 規則", "type": "base", "role": "host", "en": "Then, I'll show you a black-and-white logo.", "zh": "接著，我會給你們看一個黑白 Logo。", "alts": ["Then, look at the black and white logo.", "Then, I'll show you a black and white logo."], "sit": "拿起黑白題卡，說明第二步：接著要看黑白的 Logo。", "status": "retained", "order": 5},
   tellhow: {"sec": "03 規則", "type": "base", "role": "host", "en": "I'll tell you how many colors it has.", "zh": "我會告訴你們它有幾種顏色。", "alts": ["I'll tell you how many colors there are.", "I will tell you how many colors."], "sit": "比出數字，告訴大家：你會告訴他們這個 Logo 有幾個顏色。", "status": "modified", "order": 6},
-  raisehand: {"sec": "03 規則", "type": "base", "role": "host", "en": "Raise your hands to show the correct colors.", "zh": "舉手展示正確的顏色。", "alts": ["Raise your hands to show the right colors.", "Raise the hand with the matching color!"], "sit": "示範舉手，說明作答方式：舉起戴著對應顏色手環的手。", "status": "modified", "order": 7},
-  bothhands: {"sec": "03 規則", "type": "base", "role": "host", "en": "You can raise both hands if both colors are correct.", "zh": "如果兩個顏色都正確，可以舉雙手。", "alts": [], "sit": "示範舉雙手：如果自己兩個手環的顏色都對，可以兩手都舉。", "status": "retained", "order": 8},
-  example: {"sec": "03 規則", "type": "ext", "role": "host", "en": "For example, if the logo has two colors, each team can raise up to two hands.", "zh": "例如，如果 Logo 有兩個顏色，每隊最多可以舉兩隻手。", "alts": [], "sit": "舉個例子說明舉手的數量限制：兩個顏色的 Logo，每隊最多舉兩隻手。", "status": "retained", "order": 9},
+  raisehand: {"sec": "03 規則", "type": "base", "role": "host", "en": "Choose the correct colors from your table.", "zh": "從你們桌上選出正確的顏色。", "alts": ["Pick the correct colors from your table."], "sit": "說明作答方式：從自己隊的桌上拿起正確顏色的拍拍圈。", "status": "modified", "order": 7, "rev54": true},
+  onepersonmore: {"sec": "03 規則", "type": "base", "role": "host", "en": "One person can hold more than one color.", "zh": "一個人可以拿不只一個顏色。", "alts": ["You can hold two colors."], "sit": "人數少的隊伍擔心手不夠。告訴大家一個人可以拿兩個以上的拍拍圈。", "status": "new", "order": 9, "rev54": true, "source": "v54"},
+  bothhands: {"sec": "03 規則", "type": "base", "role": "host", "en": "You can raise both hands if both colors are correct.", "zh": "如果兩個顏色都正確，可以舉雙手。", "alts": [], "sit": "示範舉雙手：如果自己兩個手環的顏色都對，可以兩手都舉。", "status": "retained", "order": 8, "retired": true, "note": "V5.4 起不用：學生不再配戴手環，改從桌面選色", "rev54": true},
+  example: {"sec": "03 規則", "type": "ext", "role": "host", "en": "For example, if the logo has two colors, your team can choose up to two colors.", "zh": "例如 Logo 有兩種顏色，你們隊最多可以選兩個顏色。", "alts": [], "sit": "舉個例子說明舉手的數量限制：兩個顏色的 Logo，每隊最多舉兩隻手。", "status": "retained", "order": 9, "rev54": true},
   have10: {"sec": "03 規則", "type": "base", "role": "host", "en": "You have ten seconds to answer.", "zh": "你們有 10 秒作答。", "alts": ["You have 10 seconds to answer."], "sit": "說明作答時間有多長。", "status": "retained", "order": 10},
   whitecounts: {"sec": "03 規則", "type": "base", "role": "host", "en": "White counts, too!", "zh": "白色也算喔！", "alts": [], "sit": "指著白色手環提醒大家：白色也算一個顏色！", "status": "retained", "order": 11},
   onepoint: {"sec": "03 規則", "type": "base", "role": "host", "en": "One point for each correct color!", "zh": "每答對一色得 1 分！", "alts": [], "sit": "指著計分板說明計分：每答對一個顏色可以得幾分？", "status": "retained", "order": 12},
-  nominus: {"sec": "03 規則", "type": "base", "role": "host", "en": "You don't lose any points for wrong answers.", "zh": "答錯不扣分。", "alts": ["No points off for wrong answers.", "Don't worry about mistakes!"], "sit": "小熊有點緊張。搖搖手告訴大家：答錯不會扣分！", "status": "modified", "order": 13},
+  nominus: {"sec": "03 規則", "type": "base", "role": "host", "en": "You don't lose any points for wrong answers.", "zh": "答錯不扣分。", "alts": ["No points off for wrong answers.", "No points off."], "sit": "小熊有點緊張。搖搖手告訴大家：答錯不會扣分！", "status": "modified", "order": 13, "rev54": true},
   morewins: {"sec": "03 規則", "type": "base", "role": "host", "en": "The team with more points wins!", "zh": "分數高的隊伍獲勝！", "alts": [], "sit": "指著兩隊說明：怎樣才算贏？", "status": "retained", "order": 14},
   teamwork: {"sec": "03 規則", "type": "ext", "role": "host", "en": "Work together as a team!", "zh": "大家要一起合作喔！", "alts": [], "sit": "規則說完了，鼓勵大家要團隊合作。", "status": "retained", "order": 15},
   threerounds: {"sec": "03 規則", "type": "base", "role": "host", "en": "There are three rounds in this game.", "zh": "遊戲共有三個回合。", "alts": [], "sit": "說明遊戲一共有幾個回合。", "status": "new", "order": 16},
@@ -98,7 +100,7 @@ const LINES = {
   finalboard: {"sec": "05 觀察", "type": "ext", "role": "host", "en": "This is the final logo board!", "zh": "這是最後一張觀察板！", "alts": [], "sit": "第三回合要翻開最後一張觀察板了。", "status": "new", "order": 13},
   sec10: {"sec": "06 出題", "type": "base", "role": "host", "en": "You have ten seconds to choose the correct colors.", "zh": "你們有十秒鐘選出正確的顏色。", "alts": ["You have ten seconds.", "You have 10 seconds!", "You have ten seconds!"], "sit": "告訴大家作答時間有多長。", "status": "modified", "order": 4},
   readygo2: {"sec": "06 出題", "type": "base", "role": "host", "en": "Ready? Set, go!", "zh": "準備好了嗎？預備，開始！", "alts": ["Ready? Go!", "Three, two, one, go!", "Ready, set, go!"], "sit": "題目說明完了，學生還不知道什麼時候開始。用一句口號宣布開始作答、開始計時！", "status": "modified", "order": 5, "note": "每題都要說！說 set 時手舉高，go 時手往下揮或拍手，從這裡開始計時 10 秒"},
-  keepup: {"sec": "06 出題", "type": "base", "role": "host", "en": "Three, two, one! Time's up! Keep your hands up!", "zh": "三、二、一！時間到！手先不要放下！", "alts": ["Three, two, one! Keep your hands up!"], "sit": "時間快到了，倒數三秒，請大家手先舉著不要放。", "status": "retained", "order": 6},
+  keepup: {"sec": "06 出題", "type": "base", "role": "host", "en": "Three, two, one! Time's up! Hold up your answers, please!", "zh": "三、二、一！時間到！請把答案舉起來！", "alts": ["Time's up! Hold up your answers, please!", "Three, two, one! Hold up your answers!"], "sit": "10 秒到了。請兩隊把選好的拍拍圈舉高，讓大家看清楚每個顏色，計分完之前先不要放下。", "status": "retained", "order": 6, "rev54": true},
   nochanges: {"sec": "06 出題", "type": "ext", "role": "host", "en": "No more changes!", "zh": "不可以再更改答案囉！", "alts": [], "sit": "時間到了，狐狸還想偷偷換手。告訴大家不能再改答案了。", "status": "retained", "order": 7},
   think: {"sec": "06 出題", "type": "ext", "role": "host", "en": "Think carefully!", "zh": "仔細想想！", "alts": [], "sit": "有幾隻小動物還在猶豫，提醒他們仔細想想。", "status": "retained", "order": 8},
   talk: {"sec": "06 出題", "type": "ext", "role": "host", "en": "Talk to your teammates!", "zh": "跟你的隊友討論一下！", "alts": ["Help each other!"], "sit": "大家各自在想，鼓勵他們跟隊友討論、互相幫忙。", "status": "retained", "order": 9},
@@ -128,13 +130,14 @@ const LINES = {
   ovalbrand: {"sec": "07 公布", "type": "ext", "role": "host", "en": "This is OVAL, a Taiwanese stationery brand.", "zh": "這是歐文，臺灣的文具品牌。", "alts": [], "sit": "答案是 OVAL，介紹這是臺灣的文具品牌。", "status": "new", "order": 20, "card": "1-1"},
   allright: {"sec": "08 計分", "type": "ext", "role": "host", "en": "You got all the colors right!", "zh": "你們所有顏色都答對了！", "alts": [], "sit": "有一隊這題全部答對，宣布一下！", "status": "retained", "order": 2},
   bothgreat: {"sec": "08 計分", "type": "ext", "role": "host", "en": "Both teams did a great job!", "zh": "兩隊都表現得很好！", "alts": ["Both teams did great!"], "sit": "兩隊這題都表現很好，一起稱讚。", "status": "modified", "order": 3},
-  handsdown: {"sec": "08 計分", "type": "base", "role": "host", "en": "Hands down, please!", "zh": "請放下手！", "alts": ["OK! Hands down."], "sit": "你已經看清楚大家舉的顏色了，請大家把手放下。", "status": "modified", "order": 4},
+  handsdown: {"sec": "08 計分", "type": "base", "role": "host", "en": "Put the wristbands back on the table, please.", "zh": "請把手環放回桌上。", "alts": ["Please put them back on the table.", "OK! Put them back, please."], "sit": "這題計分完成了，請學生把拍拍圈放回桌上，準備下一題。", "status": "modified", "order": 4, "rev54": true},
+  readynext: {"sec": "08 計分", "type": "base", "role": "host", "en": "Ready for the next question?", "zh": "準備好下一題了嗎？", "alts": [], "sit": "拍拍圈都放回桌上了，確認大家準備好下一題。", "status": "new", "order": 9, "rev54": true, "source": "v54"},
   seescores: {"sec": "08 計分", "type": "ext", "role": "host", "en": "Let's see the scores!", "zh": "來看看目前的分數！", "alts": [], "sit": "走到計分板旁，準備看目前的分數。", "status": "retained", "order": 6},
   close: {"sec": "08 計分", "type": "ext", "role": "host", "en": "It's close!", "zh": "比分很接近喔！", "alts": [], "sit": "兩隊分數只差一點點！", "status": "retained", "order": 8},
   tied: {"sec": "08 計分", "type": "ext", "role": "host", "en": "You're tied!", "zh": "你們目前平手！", "alts": [], "sit": "目前兩隊同分！告訴大家。", "status": "retained", "order": 9},
   moveon: {"sec": "08 計分", "type": "ext", "role": "host", "en": "Let's move on to the next round!", "zh": "進入下一回合吧！", "alts": [], "sit": "這回合結束了，帶大家進入下一回合。", "status": "retained", "order": 10},
   keepitup: {"sec": "08 計分", "type": "ext", "role": "host", "en": "Keep it up!", "zh": "繼續加油！", "alts": [], "sit": "兩隊都很努力，幫大家打打氣。", "status": "retained", "order": 11},
-  howmany: {"sec": "08 計分", "type": "base", "role": "host", "en": "How many colors did you get right?", "zh": "你們答對幾種顏色？", "alts": [], "sit": "答案公布了，問各隊答對了幾個顏色。", "status": "new", "order": 12},
+  howmany: {"sec": "08 計分", "type": "base", "role": "host", "en": "How many colors did you get right?", "zh": "你們答對幾種顏色？", "alts": ["How many colors are correct?", "How many points did your team get?"], "sit": "答案公布了，問各隊答對了幾個顏色。", "status": "new", "order": 12, "rev54": true},
   bothright: {"sec": "08 計分", "type": "ext", "role": "host", "en": "You got both colors right!", "zh": "兩種顏色都答對了！", "alts": [], "sit": "這題是兩色題，A 隊兩個顏色都答對了！", "status": "new", "order": 13},
   bothpoints: {"sec": "08 計分", "type": "ext", "role": "host", "en": "Four points for Team A and three points for Team B!", "zh": "A 隊得四分，B 隊得三分！", "alts": [], "sit": "一次宣布兩隊的得分：A 隊 4 分、B 隊 3 分。", "status": "new", "order": 14, "note": "範例分數；現場小抄會用這一題實際確認的得分", "template": true},
   gameend: {"sec": "09 最終", "type": "base", "role": "host", "en": "That's the end of the game!", "zh": "遊戲結束！", "alts": [], "sit": "三個回合都結束了，宣布遊戲結束。", "status": "retained", "order": 1},
@@ -156,7 +159,7 @@ const LINES = {
   littlegift: {"sec": "10 頒獎", "type": "ext", "role": "host", "en": "We have a little gift for everyone!", "zh": "有一份小禮物要送給每個人！", "alts": [], "sit": "拿出小禮物，告訴大家每個人都有。", "status": "retained", "order": 2},
   pencil: {"sec": "10 頒獎", "type": "base", "role": "host", "en": "Everyone gets a pencil case as a gift!", "zh": "每個人都會獲得一個筆袋作為禮物！", "alts": ["Everyone gets a pencil case!"], "sit": "拿出筆袋，告訴大家每個人都有一個。", "status": "modified", "order": 3},
   forwinning: {"sec": "10 頒獎", "type": "ext", "role": "host", "en": "And for the winning team...", "zh": "至於獲勝的隊伍呢……", "alts": [], "sit": "故意停頓一下，製造驚喜感：接下來是獲勝隊伍的⋯⋯", "status": "retained", "order": 4},
-  surprise: {"sec": "10 頒獎", "type": "base", "role": "host", "en": "There's a special surprise for the winning team!", "zh": "獲勝隊伍還有特別的驚喜！", "alts": ["There's a special surprise inside your pencil cases!", "The winning team gets a special surprise!", "We have a special surprise for you!"], "sit": "頒獎時告訴大家：獲勝隊伍還有特別驚喜（立可帶已放在獲勝隊伍的筆袋裡）。", "status": "modified", "order": 5, "rev52": true},
+  surprise: {"sec": "10 頒獎", "type": "base", "role": "host", "en": "There's a special surprise for the winning team!", "zh": "獲勝隊伍還有特別的驚喜！", "alts": ["There's a special surprise inside your pencil cases!", "The winning team has a special gift inside.", "The winning team gets a special surprise!"], "sit": "頒獎時告訴大家：獲勝隊伍還有特別驚喜（立可帶已放在獲勝隊伍的筆袋裡）。", "status": "modified", "order": 5, "rev52": true, "rev54": true},
   opennow: {"sec": "10 頒獎", "type": "ext", "role": "host", "en": "Yes, you can open them now!", "zh": "可以，現在就可以打開！", "alts": [], "sit": "學生問現在可以打開筆袋嗎？告訴他們可以。", "status": "new", "order": 6},
   ovaltape: {"sec": "10 頒獎", "type": "ext", "role": "host", "en": "The special surprise is correction tape from OVAL.", "zh": "特別的驚喜是歐文的修正帶。", "alts": ["It's correction tape from OVAL!"], "sit": "打開禮物盒，告訴他們裡面是 OVAL 的修正帶。", "status": "modified", "order": 7},
   tapecolor: {"sec": "10 頒獎", "type": "ext", "role": "host", "en": "The color is a surprise!", "zh": "顏色是驚喜喔！", "alts": ["You'll get a random color!"], "sit": "獲勝隊伍打開筆袋前，告訴他們立可帶的顏色是隨機的，像盲盒一樣。", "status": "new", "order": 12, "rev52": true, "source": "v52"},
@@ -168,14 +171,14 @@ const LINES = {
   random: {"sec": "10 頒獎", "type": "ext", "role": "host", "en": "You'll get one at random.", "zh": "你們會隨機獲得一個。", "alts": [], "sit": "學生想挑立可帶的顏色。告訴他們顏色是隨機的。", "status": "new", "order": 13, "rev52": true},
   whichcolor: {"sec": "10 頒獎", "type": "ext", "role": "host", "en": "Let's see which color you got!", "zh": "來看看你們拿到什麼顏色！", "alts": [], "sit": "大家拿到筆袋了，一起看看拿到什麼顏色！", "status": "new", "order": 14},
   didfun: {"sec": "11 道別", "type": "ext", "role": "host", "en": "Did you have fun?", "zh": "你們玩得開心嗎？", "alts": [], "sit": "活動結束了，問問大家玩得開不開心。", "status": "retained", "order": 1},
-  giveback: {"sec": "11 道別", "type": "base", "role": "host", "en": "Please return your wristbands to our helpers.", "zh": "請把手環還給小幫手。", "alts": ["Please give back the wristbands."], "sit": "活動結束，請大家把手環還回去。", "status": "retained", "order": 2},
+  giveback: {"sec": "11 道別", "type": "base", "role": "host", "en": "Please leave the wristbands on the table.", "zh": "請把手環留在桌上。", "alts": ["Please put the wristbands on the table."], "sit": "活動結束要離開了，提醒學生把拍拍圈留在桌上，不要帶走。", "status": "retained", "order": 2, "rev54": true},
   thanks: {"sec": "11 道別", "type": "base", "role": "host", "en": "Thank you for playing with us!", "zh": "謝謝你們一起玩！", "alts": [], "sit": "謝謝大家來玩！", "status": "retained", "order": 3},
   happyhave: {"sec": "11 道別", "type": "ext", "role": "host", "en": "We're happy to have you here!", "zh": "很高興你們來！", "alts": [], "sit": "要請他們前往下一關了，告訴他們很高興他們來。", "status": "retained", "order": 4},
   hopefun: {"sec": "11 道別", "type": "ext", "role": "host", "en": "We hope you had fun!", "zh": "希望你們玩得開心！", "alts": [], "sit": "道別時說一句希望他們玩得開心。", "status": "retained", "order": 5},
-  nextstation: {"sec": "11 道別", "type": "ext", "role": "host", "en": "Now it's time to move on to your next station!", "zh": "現在該前往下一關了！", "alts": ["It's time for your next station!"], "sit": "時間到了，提醒他們該去下一關了。", "status": "modified", "order": 6},
+  nextstation: {"sec": "11 道別", "type": "ext", "role": "host", "en": "Now it's time to move on to your next station!", "zh": "現在該前往下一關了！", "alts": ["Thank you! Enjoy the next station!"], "sit": "時間到了，提醒他們該去下一關了。", "status": "modified", "order": 6, "rev54": true},
   enjoy: {"sec": "11 道別", "type": "base", "role": "host", "en": "Enjoy the rest of your visit!", "zh": "祝你們接下來的參訪愉快！", "alts": ["Have a great day!"], "sit": "揮手送他們去下一關，祝他們接下來參訪愉快。", "status": "retained", "order": 7},
   bye: {"sec": "11 道別", "type": "ext", "role": "host", "en": "Bye-bye!", "zh": "再見！", "alts": ["Bye bye!", "Bye!", "Goodbye!"], "sit": "最後揮揮手說再見！", "status": "retained", "order": 8},
-  toomany: {"sec": "12 臨時狀況", "type": "base", "role": "host", "en": "Too many hands! One hand down, please.", "zh": "舉太多隻手了！請放下一隻手。", "alts": ["Too many! Put one down."], "sit": "有一隊舉的手比顏色數多了一隻。請他們放下一隻。", "status": "retained", "order": 1, "event": true},
+  toomany: {"sec": "12 臨時狀況", "type": "base", "role": "host", "en": "Too many colors! Please put one back.", "zh": "顏色太多了！請放回一個。", "alts": ["Too many colors. Please put one back.", "Too many! Put one back."], "sit": "這題只有三種顏色，但有一隊舉了四個拍拍圈。請他們放回一個。", "status": "retained", "order": 1, "event": true, "rev54": true},
   moment: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Just a moment, please.", "zh": "請稍等一下。", "alts": [], "sit": "題卡順序亂了，你需要整理一下，請大家等等。", "status": "retained", "order": 2, "event": true},
   closer: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Please come a little closer.", "zh": "請靠近一點。", "alts": [], "sit": "後排的刺蝟和水獺站得太遠了，請大家靠近一點。", "status": "retained", "order": 3, "event": true},
   cansee: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Can everyone see?", "zh": "大家都看得到嗎？", "alts": ["Can you see the logo?"], "sit": "舉起題卡後，確認後面的人也看得到。", "status": "retained", "order": 4, "event": true},
@@ -183,14 +186,14 @@ const LINES = {
   listen: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Please listen carefully.", "zh": "請仔細聽。", "alts": [], "sit": "大家在聊天，你要說明重要規則了，請大家注意聽。", "status": "retained", "order": 6, "event": true},
   showagain: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Let me show you again. Like this!", "zh": "我再示範一次。像這樣！", "alts": ["Let me show you again.", "Like this!"], "sit": "狸貓看起來沒聽懂舉手的方式，你再示範一次。", "status": "retained", "order": 7, "event": true},
   notyet: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Not yet! Wait for my signal.", "zh": "還沒開始喔！等我的指令。", "alts": ["Not yet!", "Wait for my signal."], "sit": "你還沒說開始，狐狸就先舉手了。", "status": "retained", "order": 8, "event": true},
-  missing: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Are you missing a color?", "zh": "你們有缺少哪個顏色嗎？", "alts": [], "sit": "B 隊好像少了一個顏色的手環，問問他們。", "status": "retained", "order": 9, "event": true},
+  missing: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Are you missing a color?", "zh": "你們有缺少哪個顏色嗎？", "alts": [], "sit": "某一隊的桌上好像少了一個顏色的拍拍圈。問他們是不是少了顏色。", "status": "retained", "order": 9, "event": true, "rev54": true},
   needhelp: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Do you need help?", "zh": "需要幫忙嗎？", "alts": [], "sit": "兔子的手環掉了，看起來手忙腳亂。", "status": "retained", "order": 10, "event": true},
   takeyourtime: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "It's OK. Take your time.", "zh": "沒關係，慢慢來。", "alts": [], "sit": "小熊很緊張，一直找不到自己的手環顏色。", "status": "retained", "order": 11, "event": true},
   stilltime: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "We still have time.", "zh": "我們還有時間。", "alts": [], "sit": "大家擔心時間不夠，告訴他們還有時間。", "status": "retained", "order": 12, "event": true},
   notmuch: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "We don't have much time left.", "zh": "剩下的時間不多了。", "alts": [], "sit": "活動時間快到了，提醒大家時間不多了。", "status": "retained", "order": 13, "event": true},
   straight: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Let's go straight to the next question.", "zh": "我們直接進入下一題。", "alts": [], "sit": "時間有點趕，跳過品牌介紹，直接出下一題。", "status": "retained", "order": 14, "event": true},
   follow: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Please follow our helpers.", "zh": "請跟著小幫手。", "alts": [], "sit": "要換到下一關了，請大家跟著小幫手走。", "status": "retained", "order": 15, "event": true},
-  okfewer: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "It's okay to raise fewer hands.", "zh": "少舉幾隻手也沒關係。", "alts": ["It's okay to raise only three hands."], "sit": "這題可以舉四隻手，但 A 隊只想舉三隻，問你可不可以。告訴他們沒關係。", "status": "new", "order": 16, "event": true, "template": true, "note": "現場小抄會依這題的顏色數產生句子（例：四色題 → only three hands）；沒選題目時用 fewer hands"},
+  okfewer: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "It's okay to choose fewer colors.", "zh": "少選幾個顏色也沒關係。", "alts": ["It's okay to choose only three colors."], "sit": "這題可以舉四隻手，但 A 隊只想舉三隻，問你可不可以。告訴他們沒關係。", "status": "new", "order": 16, "event": true, "template": true, "note": "現場小抄會依這題的顏色數產生句子（例：四色題 → only three hands）；沒選題目時用 fewer hands", "rev54": true},
   guess: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Just take a guess!", "zh": "試著猜猜看吧！", "alts": [], "sit": "兔子完全想不起來顏色，鼓勵她猜猜看。", "status": "new", "order": 17, "event": true},
   moretime: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Do you need more time to remember the colors?", "zh": "需要更多時間記住顏色嗎？", "alts": [], "sit": "大家看觀察板看得很吃力，問他們需不需要更多時間記顏色。", "status": "new", "order": 18, "event": true},
   thirty: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "How about thirty seconds?", "zh": "三十秒如何？", "alts": [], "sit": "提議把觀察時間延長成 30 秒。", "status": "new", "order": 19, "note": "臨時應變話術，正式觀察時間仍是 20 秒", "event": true},
@@ -199,9 +202,9 @@ const LINES = {
   lastq: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Let's make this our last question.", "zh": "我們把這題當作最後一題吧！", "alts": [], "sit": "時間快不夠了，宣布這一題是最後一題。", "status": "new", "order": 21, "event": true},
   sayagain: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Let me say that again.", "zh": "我再說一次。", "alts": [], "sit": "學生沒聽清楚你剛剛說的話，你要再說一次。", "status": "new", "order": 22, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句"},
   tellready: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Tell me when you're ready.", "zh": "準備好了跟我說。", "alts": [], "sit": "學生還在整理手環，請他們準備好了再告訴你。", "status": "new", "order": 23, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句"},
-  canmore: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "You can raise up to four hands.", "zh": "最多可以舉四隻手。", "alts": [], "sit": "這題可以舉四隻手，但他們只舉了兩隻，提醒他們最多可以舉幾隻。", "status": "new", "order": 24, "event": true, "source": "added", "note": "現場小抄會依這題的顏色數替換數字；沒選題目時顯示 ___", "template": true},
+  canmore: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Your team can choose up to four colors.", "zh": "你們隊最多可以選四個顏色。", "alts": [], "sit": "這題有四種顏色，但他們只舉了兩個拍拍圈。提醒他們最多可以選幾個。", "status": "new", "order": 24, "event": true, "source": "added", "note": "現場小抄會依這題的顏色數替換數字；沒選題目時顯示 ___", "template": true, "rev54": true},
   fivemore: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "OK, five more seconds!", "zh": "好，再給你們五秒！", "alts": [], "sit": "時間到了但大家還在討論，你決定多給五秒。", "status": "new", "order": 25, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句"},
-  anotherband: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Here's another wristband.", "zh": "這是新的手環。", "alts": [], "sit": "兔子的手環斷掉了，拿一條新的給她。", "status": "new", "order": 26, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句"},
+  anotherband: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Here's another wristband.", "zh": "這是新的手環。", "alts": [], "sit": "桌上少了一個顏色（或拍拍圈壞了），拿一個備用的補給他們。", "status": "new", "order": 26, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句", "rev54": true},
   checkagain: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Let me check the scores again.", "zh": "我再確認一次分數。", "alts": [], "sit": "有隊伍覺得分數算錯了，你要再確認一次。", "status": "new", "order": 27, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句"},
   nextgroup: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "The next group is here, so let's finish up.", "zh": "下一組到了，我們準備結束吧。", "alts": [], "sit": "下一組學生已經在旁邊等了，要準備收尾。", "status": "new", "order": 28, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句"},
   stophere: {"sec": "12 臨時狀況", "type": "ext", "role": "host", "en": "Let's stop the game here.", "zh": "遊戲就先到這裡。", "alts": [], "sit": "時間真的不夠了，要提前結束遊戲。", "status": "new", "order": 29, "event": true, "source": "added", "note": "Excel 以外補充的臨時狀況短句"},
@@ -209,15 +212,15 @@ const LINES = {
 
 // 會依情境替換數字、顏色、隊伍或品牌的句子（這裡的 en 是範例）
 const DYN_CHEAT = {
-  grouping: {"sec": "01 開場", "type": "base", "role": "host", "en": "Four over here, please. Five over there, please.", "zh": "請四位到這邊，五位到那邊。", "alts": ["Four people here, five people there."], "sit": "一共 9 位同學，用手勢把他們分成兩邊：一邊 4 位、另一邊 5 位。", "status": "retained", "order": 6, "note": "8 人時兩邊都說 Four", "template": true},
-  yournum: {"sec": "02 手環", "type": "base", "role": "helper", "en": "Here are your colors!", "zh": "這是你的兩個顏色！", "alts": ["Here's your color!", "You are number one. These are your colors."], "sit": "（小幫手）把兩個顏色的手環交給同學，告訴他這是他的顏色。", "status": "retained", "order": 3, "note": "兩色用 Here are your colors，一色用 Here's your color", "template": true},
+  grouping: {"sec": "01 開場", "type": "base", "role": "host", "en": "Two people here, and three people here.", "zh": "兩位在這邊，三位在這邊。", "alts": ["Three people on each team."], "sit": "5 位學生分成 A 隊 2 人、B 隊 3 人；6 位學生分成每隊 3 人。用手勢把他們分到兩張桌子。", "status": "retained", "order": 6, "note": "8 人時兩邊都說 Four", "template": true, "rev54": true},
+  yournum: {"sec": "02 介紹", "type": "base", "role": "helper", "en": "Here are your colors!", "zh": "這是你的兩個顏色！", "alts": ["Here's your color!", "You are number one. These are your colors."], "sit": "（小幫手）把兩個顏色的手環交給同學，告訴他這是他的顏色。", "status": "retained", "order": 3, "note": "V5.4 起不用：學生不再配戴手環，改從桌面選色", "template": true, "retired": true, "rev54": true},
   round1: {"sec": "05 觀察", "type": "base", "role": "host", "en": "Round one! Each logo has two colors.", "zh": "第一回合！每個 Logo 都有兩個顏色。", "alts": ["Round one! Two-color logos."], "sit": "第一回合開始了！宣布回合，並說明這回合的 Logo 都是兩個顏色。", "status": "retained", "order": 1, "template": true},
   round2: {"sec": "05 觀察", "type": "base", "role": "host", "en": "Round two! Each logo has three or four colors.", "zh": "第二回合！每個 Logo 有三個或四個顏色。", "alts": ["Round two! Three or four colors."], "sit": "第二回合開始了！宣布回合，並說明這回合的 Logo 有三到四個顏色。", "status": "retained", "order": 2, "template": true},
   round3: {"sec": "05 觀察", "type": "base", "role": "host", "en": "Let's move on to the hardest round! The logos have four to six colors.", "zh": "我們進入最難的回合吧！標誌有四到六種顏色。", "alts": ["Round three! Each logo has four to six colors.", "Round three! The hardest round!"], "sit": "第三回合開始了！宣布回合，並說明這回合的 Logo 有四到六個顏色。", "status": "modified", "order": 3, "template": true},
   qintro: {"sec": "06 出題", "type": "base", "role": "host", "en": "Here's the first logo!", "zh": "這是第一個標誌！", "alts": ["Question one! Look at this logo!"], "sit": "第 1 題！舉起黑白題卡，請大家看這個 Logo。", "status": "modified", "order": 1, "note": "one / two / three 換題號", "template": true},
   hascolors: {"sec": "06 出題", "type": "base", "role": "host", "en": "This logo has three colors.", "zh": "這個 Logo 有三個顏色。", "alts": [], "sit": "題卡上寫著 3 colors。告訴大家這個 Logo 有幾個顏色。", "status": "retained", "order": 2, "note": "two / three / four / five / six colors", "template": true},
-  upto: {"sec": "06 出題", "type": "base", "role": "host", "en": "Each team can raise up to three hands.", "zh": "每隊最多可以舉三隻手。", "alts": ["Three hands per team, at most!", "Raise up to three!"], "sit": "提醒大家：這題每隊最多只能舉 3 隻手。", "status": "retained", "order": 3, "note": "熟悉後可簡化成 Three hands per team, at most!", "template": true},
-  onlyn: {"sec": "06 出題", "type": "ext", "role": "host", "en": "Only three hands, please.", "zh": "只能舉三隻手喔。", "alts": [], "sit": "有一隊舉了 4 隻手，但這題只有 3 個顏色。提醒他們只能舉 3 隻。", "status": "retained", "order": 13, "note": "數字跟著顏色數改", "template": true},
+  upto: {"sec": "06 出題", "type": "base", "role": "host", "en": "Your team can choose up to three colors.", "zh": "每隊最多可以選三個顏色。", "alts": ["Each team can choose up to three colors.", "Three colors per team, at most!"], "sit": "提醒大家：這題每隊最多只能舉 3 隻手。", "status": "retained", "order": 3, "note": "熟悉後可簡化成 Three hands per team, at most!", "template": true, "rev54": true},
+  onlyn: {"sec": "06 出題", "type": "ext", "role": "host", "en": "Only three colors, please.", "zh": "只能選三個顏色喔。", "alts": [], "sit": "有一隊舉了 4 隻手，但這題只有 3 個顏色。提醒他們只能舉 3 隻。", "status": "retained", "order": 13, "note": "數字跟著顏色數改", "template": true, "rev54": true},
   colors: {"sec": "07 公布", "type": "base", "role": "host", "en": "The correct colors are red and white!", "zh": "正確的顏色是紅色和白色！", "alts": ["The colors are red and white!", "Red and white!"], "sit": "翻開題卡背面，答案是紅色和白色。念出答案。", "status": "modified", "order": 3, "note": "照題卡背面念出所有顏色", "template": true},
   brand: {"sec": "07 公布", "type": "base", "role": "host", "en": "This is PX Mart.", "zh": "這是全聯。", "alts": [], "sit": "介紹這個品牌：全聯（PX Mart）。", "status": "retained", "order": 5, "note": "This is + 品牌名稱，接著念 Fun Fact", "template": true},
   points: {"sec": "08 計分", "type": "base", "role": "host", "en": "Two points for Team A!", "zh": "A 隊得兩分！", "alts": ["One point for Team B!", "Both teams get three points!", "Team A gets two points!"], "sit": "A 隊這題答對兩個顏色，宣布 A 隊得幾分。", "status": "retained", "order": 1, "template": true},
@@ -242,18 +245,13 @@ const CHEAT_TABS = [
   ]
  },
  {
-  "name": "02 手環",
+  "name": "02 介紹",
   "keys": [
    "helpers",
-   "line",
-   "yournum",
    "eachhand",
-   "either",
-   "remember",
-   "choose",
-   "lookcard",
    "ready",
    "takebands",
+   "yourtable",
    "allcolorsteam"
   ]
  },
@@ -267,7 +265,7 @@ const CHEAT_TABS = [
    "thenbw",
    "tellhow",
    "raisehand",
-   "bothhands",
+   "onepersonmore",
    "example",
    "have10",
    "whitecounts",
@@ -366,6 +364,7 @@ const CHEAT_TABS = [
    "allright",
    "bothgreat",
    "handsdown",
+   "readynext",
    "endround",
    "seescores",
    "totals",
@@ -501,19 +500,19 @@ const DEMO_FLOW = [
 // 每段預設顯示的核心話術（'round' 會依目前回合換成 round1／round2／round3）
 const LIVE_CORE = {
   '01 開場': ['hello', 'welcome', 'maketeams', 'grouping', 'teams'],
-  '02 手環': ['helpers', 'takebands', 'ready'],
-  '03 規則': ['showhow', 'threerounds', 'firstlook', 'have20', 'onceperround', 'thenbw', 'tellhow', 'raisehand', 'bothhands', 'have10', 'whitecounts', 'onepoint', 'nominus', 'morewins'],
+  '02 介紹': ['helpers', 'takebands', 'eachhand', 'ready'],
+  '03 規則': ['showhow', 'threerounds', 'firstlook', 'have20', 'onceperround', 'thenbw', 'tellhow', 'raisehand', 'onepersonmore', 'have10', 'whitecounts', 'onepoint', 'nominus', 'morewins'],
   '04 熱身': ['practice', 'nopoints', 'realgame'],
   '05 觀察': ['round', 'look20', 'readyobs', 'left10', 'timesup'],
   '06 出題': ['qintro', 'hascolors', 'upto', 'sec10', 'readygo2', 'keepup'],
   '07 公布': ['check', 'colors', 'brand'],
-  '08 計分': ['howmany', 'points', 'handsdown', 'nextq', 'endround', 'totals'],
+  '08 計分': ['howmany', 'points', 'handsdown', 'readynext', 'nextq', 'endround', 'totals'],
   '09 最終': ['gameend', 'finalscore', 'winner'],
   '10 頒獎': ['pencil', 'surprise', 'opennow', 'congrats2'],
   '11 道別': ['giveback', 'thanks', 'enjoy'],
 };
 const LIVE_CORE_HELPER = {
-  '02 手環': ['line', 'yournum', 'eachhand', 'either', 'remember', 'lookcard'],
+  '02 介紹': ['yourtable', 'allcolorsteam', 'missing', 'anotherband'],
 };
 const LIVE_TIE = ['tie', 'onemore', 'different', 'allcolors', 'firstteam', 'readyset', 'firstright'];
 // 一題完整流程（06 → 07 → 08，計分後才放下手，再介紹品牌）
@@ -541,13 +540,13 @@ const LIVE_ACT = {
 const EMERGENCY = [
   { label: '學生聽不懂', keys: ['showagain', 'sayagain', 'listen'] },
   { label: '學生還沒準備好', keys: ['tellready', 'takeyourtime', 'notyet'] },
-  { label: '舉太多隻手', keys: ['toomany', 'onlyn'] },
-  { label: '舉太少隻手', keys: ['canmore', 'okfewer'] },
+  { label: '選太多顏色', keys: ['toomany', 'onlyn'] },
+  { label: '選太少顏色', keys: ['canmore', 'okfewer'] },
   { label: '學生不確定答案', keys: ['guess', 'think', 'talk'] },
   { label: '想再看觀察板', keys: ['onceperround'] },
   { label: '想要更多時間', keys: ['fivemore', 'moretime', 'givethirty'] },
   { label: '時間到了還想改答案', keys: ['nochanges', 'keepup'] },
-  { label: '手環掉了或缺少手環', keys: ['anotherband', 'missing', 'needhelp'] },
+  { label: '桌上少了顏色', keys: ['anotherband', 'missing', 'needhelp'] },
   { label: '需要重新確認分數', keys: ['checkagain', 'howmany', 'seescores'] },
   { label: '兩隊平手', keys: ['tie', 'onemore', 'firstteam'] },
   { label: '活動時間不足', keys: ['notmuch', 'lastq', 'nextgroup', 'fifteen'] },
@@ -610,12 +609,12 @@ LIVE_KW.everyonegreat = ['大家都很棒', 'Everyone did great'];
 
 /* V5.2 工作分工（不改原本 role 欄位）：host1 主要英文主持／host2 計時與計分／helper 小幫手／shared 共用 */
 /* V5.3：依雙關主分工文件（關主 1 主持／關主 2 計時、裁判、報分）調整 */
-const DUTY_HOST2 = ['grouping', 'eachhand', 'lookcard', 'allcolorsteam', 'ready', 'left10', 'timesup', 'five', 'keepup', 'nochanges', 'toomany', 'handsdown', 'howmany', 'points', 'bothpoints', 'endround', 'seescores', 'totals', 'close', 'tied', 'finalscore', 'winner', 'tie', 'firstright', 'congrats', 'congrats2', 'nextstation', 'closer', 'cansee', 'missing', 'needhelp', 'notmuch', 'fivemore', 'checkagain', 'nextgroup', 'anotherband', 'onlyn', 'bothright', 'bothgreat', 'allright'];
+const DUTY_HOST2 = ['ready', 'left10', 'timesup', 'five', 'keepup', 'nochanges', 'toomany', 'handsdown', 'howmany', 'points', 'bothpoints', 'endround', 'seescores', 'totals', 'close', 'tied', 'finalscore', 'winner', 'tie', 'firstright', 'congrats', 'congrats2', 'nextstation', 'closer', 'cansee', 'missing', 'needhelp', 'notmuch', 'fivemore', 'checkagain', 'nextgroup', 'anotherband', 'onlyn', 'bothright', 'bothgreat', 'allright'];
 const DUTY_SHARED = ['giveback', 'sayagain', 'listen', 'takeyourtime'];
 const DUTY_ZH = { host1: '關主 1', host2: '關主 2', helper: '小幫手', shared: '共用' };
 /* 正式活動時間分配（每梯 12 分鐘，彩排目標，可依實測調整） */
 const GROUP_PLAN = [
-  { t: 0, end: 90, name: '開場、分組、配戴手環', sec: '01 開場' },
+  { t: 0, end: 90, name: '開場、分組、介紹桌面道具', sec: '01 開場' },
   { t: 90, end: 150, name: '遊戲規則說明', sec: '03 規則' },
   { t: 150, end: 210, name: '熱身題', sec: '04 熱身' },
   { t: 210, end: 330, name: '第一回合（三題）', sec: '05 觀察' },
@@ -631,15 +630,226 @@ for (const [k, d] of [...Object.entries(LINES), ...Object.entries(DYN_CHEAT)]) d
 /* V5.2 主持速查：每段只放最常用的話術（引用既有 key，不另建資料） */
 const QUICK_HOST = {
   '01 開場': ['hello', 'welcome', 'maketeams', 'teams'],
-  '02 手環': ['lookcard', 'helpers', 'takebands', 'eachhand', 'allcolorsteam'],
-  '03 規則': ['threerounds', 'firstlook', 'have20', 'onceperround', 'thenbw', 'tellhow', 'raisehand', 'have10', 'whitecounts', 'onepoint', 'nominus', 'morewins'],
+  '02 介紹': ['helpers', 'takebands', 'eachhand', 'allcolorsteam', 'ready'],
+  '03 規則': ['threerounds', 'firstlook', 'have20', 'onceperround', 'thenbw', 'tellhow', 'raisehand', 'onepersonmore', 'have10', 'whitecounts', 'onepoint', 'nominus', 'morewins'],
   '04 熱身': ['practice', 'nopoints', 'goodjob', 'realgame'],
   '05 觀察': ['round', 'look20', 'readyobs', 'left10', 'timesup'],
   '06 出題': ['nextlogo', 'hascolors', 'upto', 'sec10', 'readygo2', 'keepup'],
   '07 公布': ['check', 'colors', 'brand', 'goodjob'],
-  '08 計分': ['howmany', 'points', 'handsdown', 'nextq', 'endround'],
+  '08 計分': ['howmany', 'points', 'handsdown', 'readynext', 'nextq', 'endround'],
   '09 最終': ['gameend', 'finalscore'],
   '10 頒獎': ['congrats2', 'pencil', 'surprise', 'ovaltape', 'tapecolor'],
   '11 道別': ['giveback', 'thanks', 'nextstation', 'enjoy'],
 };
+const QUICK_OPT = {}; // V5.5 選用補充句
 const QUICK_TIE = ['tie', 'onemore', 'firstteam', 'readyset', 'firstright'];
+
+/* ===== V5.4 每組 5～6 人：改為桌面選色（不再配戴手環） ===== */
+Object.assign(LIVE_ACT, {
+  grouping: '用手勢把學生分到兩張桌子', helpers: '指著桌上的拍拍圈', takebands: '指著兩隊的桌面', eachhand: '鼓勵隊友一起討論',
+  ready: '兩隊站好、桌面八色齊全後確認', raisehand: '示範從桌上拿起顏色', onepersonmore: '示範一手拿兩個',
+  upto: '提醒最多可以選幾個顏色', keepup: '時間到，請學生把選好的手環舉高', howmany: '確認各隊答對幾色（手環還舉著）',
+  handsdown: '計分完成後才請大家把手環放回桌上', readynext: '手環都放回桌上後', brand: '計分完、手環放回桌上之後再介紹品牌',
+  giveback: '提醒學生把手環留在桌上', yourtable: '帶學生到自己隊的桌子',
+});
+Object.assign(LIVE_KW, {
+  grouping: ['分到兩張桌子', 'Two here · three here'], helpers: ['這些是手環', 'Your color wristbands'], takebands: ['每隊八色', 'Eight colors each team'],
+  eachhand: ['全隊一起討論', 'Work together'], raisehand: ['從桌上選顏色', 'Choose from your table'], onepersonmore: ['一人可拿多個', 'Hold more than one'],
+  upto: ['最多選幾色', 'Choose up to ___ colors'], onlyn: ['只能選幾色', 'Only ___ colors'], canmore: ['最多可以選幾色', 'Up to ___ colors'], okfewer: ['少選也可以', 'Fewer is OK'],
+  keepup: ['時間到，舉起答案', "Time's up · hold up"], toomany: ['太多色，放回一個', 'Too many · put one back'],
+  handsdown: ['手環放回桌上', 'Put them back'], readynext: ['準備下一題', 'Ready for the next?'], giveback: ['手環留在桌上', 'Leave them on the table'],
+  yourtable: ['這是你們的桌子', 'Your table · eight colors'],
+});
+for (const k of ['line', 'either', 'remember', 'choose', 'lookcard', 'yournum', 'bothhands']) { delete LIVE_ACT[k]; }
+for (let i = 0; i < DEMO_FLOW.length; i++) {
+  const x = DEMO_FLOW[i];
+  if (x[1] === 'Each team can raise up to three hands.') DEMO_FLOW[i] = ['say', 'Your team can choose up to three colors.', '每隊最多可以選三個顏色。'];
+  else if (/Keep your hands up/.test(x[1])) DEMO_FLOW[i] = ['say', "Three, two, one! Time's up! Hold up your answers, please!", '三、二、一！時間到！請把答案舉起來！'];
+  else if (x[0] === 'act' && /手還舉著/.test(x[1])) DEMO_FLOW[i] = ['act', '確認各隊答對幾色並計分（手環還舉著）'];
+  else if (x[1] === 'Hands down, please!') DEMO_FLOW[i] = ['say', 'Put the wristbands back on the table, please.', '請把手環放回桌上。'];
+}
+/* 分隊：5 人＝A 隊 2、B 隊 3；6 人＝各 3 人（BAND_CARDS 保留，只供舊紀錄參考，不再使用） */
+const TEAM_SPLIT = { 5: [2, 3], 6: [3, 3] };
+
+/* =====================================================================
+   V5.5（2026/12/16 正式版）：桌面選色＋10 秒內交給小幫手；規則說明與遊戲口令分開；
+   必說句（QUICK_HOST）與選用補充句（QUICK_OPT）分開
+   ===================================================================== */
+(function v55() {
+  const R = 'rev55';
+  const mod = (k, o) => { const d = LINES[k] || DYN_CHEAT[k]; if (!d) throw new Error('missing ' + k); const oldEn = d.en; Object.assign(d, o); if (o.en && o.en !== oldEn) d.alts = [oldEn, ...(d.alts || []).filter(a => a !== oldEn && a !== o.en)]; d[R] = true; };
+  const add = (k, sec, type, en, zh, sit, extra = {}) => { LINES[k] = Object.assign({ sec, type, role: 'host', en, zh, alts: [], sit, status: 'new', source: 'v55', [R]: true }, extra); };
+  const tabAdd = (sec, after, ...keys) => { const t = CHEAT_TABS.find(x => x.name === sec); const i = after ? t.keys.indexOf(after) + 1 : t.keys.length; t.keys.splice(i < 1 ? t.keys.length : i, 0, ...keys); };
+  const retire = k => { const d = LINES[k] || DYN_CHEAT[k]; d.retired = true; d[R] = true; for (const t of CHEAT_TABS) t.keys = t.keys.filter(x => x !== k); };
+
+  // 01 開場
+  mod('maketeams', { en: "Let's make two teams.", zh: '我們分成兩隊。' });
+  add('standA', '01 開場', 'base', 'Team A, please stand here.', 'A 隊，請站在這裡。', '分好隊了。指著 A 隊的桌子，請 A 隊站到那裡。');
+  add('standB', '01 開場', 'base', 'Team B, please stand over there.', 'B 隊，請站在那裡。', '接著指著 B 隊的桌子，請 B 隊站過去。');
+  tabAdd('01 開場', 'maketeams', 'standA', 'standB');
+  mod('grouping', { en: 'Two people here, three people there.', zh: '兩位在這邊，三位在那邊。（選用）', alts: ['Three people on each team.'], sit: '需要指定人數時才說（選用）：5 人分 2／3，6 人分 3／3。' });
+  // 02 介紹遊戲
+  add('colorgame', '02 介紹', 'base', 'Today, we are going to play a color memory game.', '今天我們要玩一個色彩記憶遊戲。', '站好隊了，開始介紹這個遊戲（規則①）。');
+  add('rememberlogos', '02 介紹', 'base', 'You need to remember the colors of famous logos.', '你們需要記住知名品牌 Logo 的顏色。', '說明遊戲要做什麼（規則②）。');
+  add('onehelper', '02 介紹', 'ext', 'Each team has one helper.', '每一隊都有一位小幫手。', '介紹站在兩隊桌子旁的小幫手（選用）。');
+  tabAdd('02 介紹', null, 'colorgame', 'rememberlogos', 'onehelper');
+  // 03 規則（只說明，不喊口令）
+  mod('firstlook', { en: 'First, look at this color board.', zh: '首先，看看這張彩色觀察板。', sit: '拿起彩色觀察板，說明第一步（規則③）。' });
+  mod('have20', { en: 'You have twenty seconds to remember the colors.', zh: '你們有二十秒記住這些顏色。', sit: '說明觀察時間（規則④）。' });
+  mod('thenbw', { en: 'Then, I will show you a black and white logo.', zh: '接著，我會展示一個黑白的 Logo。', sit: '拿起黑白題卡說明（規則⑤）。' });
+  mod('tellhow', { en: 'I will tell you how many colors it has.', zh: '我會告訴你們它有幾種顏色。', sit: '說明會告訴他們顏色數量（規則⑥）。' });
+  mod('have10', { en: 'You have ten seconds to choose your colors.', zh: '你們有十秒鐘選擇顏色。', sit: '說明作答時間：十秒內選好顏色（規則⑦）。' });
+  add('givehelper', '03 規則', 'base', 'Give them to your helper before time is up.', '時間到之前把顏色交給小幫手。', '說明選好的手環要在時間到之前交給自己隊的小幫手（規則⑧）。時間到後小幫手就不再收。', { alts: ['Give your colors to your helper before time is up.', 'Give your colors to our helper.'] });
+  tabAdd('03 規則', 'have10', 'givehelper');
+  mod('raisehand', { en: 'Pick the correct colors from the table.', zh: '從桌上選出正確的顏色。', sit: '一邊示範從桌上拿起手環一邊說（選用）。' });
+  mod('eachhand', { en: 'You can work together.', zh: '你們可以一起合作。', sit: '提醒大家可以和隊友一起討論（選用）。' });
+  mod('onepoint', { en: 'One point for each correct color.', zh: '每答對一個顏色得一分。', sit: '說明計分（規則⑨）。' });
+  mod('nominus', { en: 'No points off for wrong answers.', zh: '答錯不扣分。', sit: '說明答錯不扣分（規則⑩）。' });
+  mod('whitecounts', { en: 'White counts too.', zh: '白色也算。' });
+  mod('morewins', { en: 'The team with the most points wins.', zh: '得分最高的隊伍獲勝。' });
+  // 04 熱身
+  mod('practice', { en: "Let's try a practice question.", zh: '我們先試一道練習題。', sit: '規則說完了，帶一題練習題（規則⑪）。' });
+  add('practiceq', '04 熱身', 'base', "Here's the practice question.", '這是練習題。', '觀察完了，舉起熱身題的黑白題卡。');
+  tabAdd('04 熱身', 'nopoints', 'practiceq');
+  mod('realgame', { en: "Great! Let's start the game!", zh: '很好！正式開始遊戲！' });
+  // 05 觀察
+  mod('round1', { en: 'Round One: Two-color logos.', zh: '第一回合：雙色 Logo。' });
+  mod('round2', { en: 'Round Two: Three- or four-color logos.', zh: '第二回合：三色或四色 Logo。' });
+  mod('round3', { en: 'Round Three: Four- to six-color logos.', zh: '第三回合：四色至六色 Logo。' });
+  mod('look20', { en: 'Look at this color board.', zh: '看看這張彩色觀察板。', sit: '舉起彩色觀察板，接著說「你們有二十秒」，再喊開始。' });
+  mod('timesup', { en: "Five, four, three, two, one. Time's up!", zh: '五、四、三、二、一，時間到！', sit: '【關主 2】觀察的 20 秒快到了，倒數並宣布時間到。' });
+  // 06 出題
+  mod('qintro', { en: "Here's the first question.", zh: '這是第一題。', alts: ["Here's the next question."] });
+  if (LINES.nextlogo) mod('nextlogo', { en: "Here's the next question.", zh: '這是下一題。' });
+  mod('sec10', { en: 'You have ten seconds.', zh: '你們有十秒鐘。' });
+  add('choosecolors', '06 出題', 'ext', 'Choose your colors.', '選出你們的顏色。', '學生好像忘了要做什麼，提醒他們選顏色（選用）。');
+  add('givecolors', '06 出題', 'ext', 'Give your colors to your helper.', '把顏色交給小幫手。', '學生選好了卻拿在手上，提醒他們交給小幫手（選用）。');
+  mod('keepup', { en: "Three, two, one. Time's up!", zh: '三、二、一，時間到！', alts: ["Time's up!"], sit: '【關主 2】10 秒到了，倒數並宣布時間到。小幫手從這一刻起不再收手環。' });
+  mod('nochanges', { en: 'No more changes, please.', zh: '請不要再更改答案。', sit: '【關主 2】時間到了，有學生還想換顏色。時間到之後不能增加、移除或更換。' });
+  add('handsoff', '06 出題', 'ext', 'Hands off, please!', '請不要再碰道具。', '【關主 2】時間到了還有人在桌上拿手環（選用）。');
+  add('showcolors', '06 出題', 'ext', 'Helpers, show us the colors, please.', '小幫手，請展示兩隊選出的顏色。', '【關主 2】時間到了，請兩位小幫手展示自己隊收到的顏色（選用）。');
+  tabAdd('06 出題', 'nochanges', 'handsoff', 'showcolors', 'choosecolors', 'givecolors');
+  // 07 公布（答案後緊接品牌，在報分之前）
+  mod('check', { en: "Let's check the answer.", zh: '我們來看答案。' });
+  mod('colors', { en: 'The correct colors are white and green.', zh: '正確的顏色是白色和綠色。' });
+  add('brandtw', '07 公布', 'ext', 'This is a famous brand in Taiwan.', '這是台灣很有名的品牌。', '一時想不起品牌英文名稱時的萬用句（選用）。');
+  add('brandjp', '07 公布', 'ext', 'This is a famous brand in Japan.', '這是日本很有名的品牌。', '一時想不起品牌英文名稱時的萬用句（選用）。');
+  add('brandintl', '07 公布', 'ext', 'This is a famous international brand.', '這是很有名的國際品牌。', '一時想不起品牌英文名稱時的萬用句（選用）。');
+  tabAdd('07 公布', 'brand', 'brandtw', 'brandjp', 'brandintl');
+  // 08 計分
+  mod('handsdown', { en: 'Helpers, please put the wristbands back on the tables.', zh: '小幫手，請把手環放回桌上。', sit: '【關主 2】這題計分完了，提醒小幫手把手環放回桌上（選用，小幫手通常會自己放）。' });
+  mod('nextq', { en: "Let's move on to the next question.", zh: '我們進入下一題。' });
+  mod('endround', { en: 'This is the end of Round One.', zh: '第一回合結束。' });
+  mod('moveon', { en: "Let's move on to Round Two.", zh: '我們進入第二回合。' });
+  add('roundready', '08 計分', 'base', 'Are you ready?', '準備好了嗎？', '要進入下一回合了，確認大家準備好。');
+  tabAdd('08 計分', 'moveon', 'roundready');
+  if (LINES.readynext) retire('readynext');
+  // 09 最終（關主 2）
+  mod('finalscore', { en: "Let's check the final scores.", zh: '我們來看最後的分數。' });
+  mod('winner', { en: 'Team A wins!', zh: 'A 隊獲勝！' });
+  // 10 頒獎、11 道別
+  mod('pencil', { en: 'Everyone gets a pencil case.', zh: '每個人都會得到一個筆袋。' });
+  mod('surprise', { en: 'The winning team has a special gift inside.', zh: '獲勝隊伍的筆袋裡有一份特別的禮物。' });
+  add('prizeall', '10 頒獎', 'ext', 'Everyone gets a pencil case, and the winning team has a special gift inside.', '每個人都有一個筆袋，獲勝隊伍的筆袋裡還有特別的禮物。', '把兩句合併成一句說（選用）。');
+  tabAdd('10 頒獎', 'surprise', 'prizeall');
+  mod('hopelike', { en: 'I hope you like your gifts.', zh: '希望你們喜歡這些禮物。' });
+  mod('thanks', { en: 'Thank you for playing with us.', zh: '謝謝你們和我們一起玩。' });
+  mod('nextstation', { en: 'Enjoy the next station!', zh: '祝你們在下一關玩得開心！' });
+  retire('giveback');
+  // 12 臨時狀況（關主 2）
+  mod('toomany', { en: 'Too many colors! Please remove one color.', zh: '顏色太多了！請移除一個顏色。' });
+  mod('canmore', { en: 'You can choose up to three colors.', zh: '你們最多可以選三種顏色。' });
+  mod('okfewer', { en: 'You can choose fewer colors.', zh: '可以少選幾個顏色。' });
+  mod('checkagain', { en: "Let's check the score again.", zh: '我們再確認一次分數。' });
+  mod('howmany', { alts: ['How many points did your team get?', 'How many colors are correct?'] });
+
+  // 動作提示與關鍵字
+  Object.assign(LIVE_ACT, {
+    standA: '指著 A 隊的桌子', standB: '指著 B 隊的桌子', colorgame: '面向兩隊，開始介紹', firstlook: '拿起彩色觀察板', thenbw: '拿起黑白題卡',
+    have10: '說明規則，不要喊開始', givehelper: '指著小幫手', look20: '舉起彩色觀察板', practiceq: '舉起熱身題黑白卡', sec10: '接著喊 Ready? Set, go!',
+    keepup: '小幫手停止收手環', showcolors: '請小幫手展示兩隊答案', colors: '翻到彩色面，念答案', brand: '答案後緊接一句品牌介紹，再讓關主 2 報分',
+    points: '關主 2 報分，小幫手記錄', handsdown: '小幫手把手環放回桌上', nextq: '小幫手放回手環後', endround: '第三題計分完', roundready: '看兩隊都回到桌前',
+  });
+  delete LIVE_ACT.giveback; delete LIVE_ACT.readynext;
+  Object.assign(LIVE_KW, {
+    maketeams: ['分成兩隊', 'Make two teams'], standA: ['A 隊站這裡', 'Team A · here'], standB: ['B 隊站那裡', 'Team B · over there'], grouping: ['指定人數（選用）', 'Two here · three there'],
+    colorgame: ['① 色彩記憶遊戲', 'Color memory game'], rememberlogos: ['② 記住品牌顏色', 'Colors of famous logos'], onehelper: ['每隊一位小幫手', 'One helper'],
+    firstlook: ['③ 看彩色板', 'Color board'], have20: ['④ 二十秒記憶', 'Twenty seconds'], thenbw: ['⑤ 展示黑白圖', 'Black and white logo'], tellhow: ['⑥ 告知顏色數量', 'How many colors it has'],
+    have10: ['⑦ 十秒選色', 'Ten seconds · choose'], givehelper: ['⑧ 交給小幫手', 'Give them · before time is up'], onepoint: ['⑨ 答對得分', 'One point'], nominus: ['⑩ 答錯不扣分', 'No points off'],
+    whitecounts: ['白色也算', 'White counts too'], morewins: ['最高分獲勝', 'Most points wins'], practice: ['⑪ 進行練習題', 'Practice question'], practiceq: ['這是練習題', "Here's the practice question"],
+    realgame: ['正式開始', "Let's start the game"], look20: ['看彩色板', 'Look · color board'], timesup: ['倒數、時間到', "5-4-3-2-1 · Time's up"],
+    qintro: ['出題', "Here's the question"], sec10: ['十秒', 'Ten seconds'], keepup: ['時間到', "3-2-1 · Time's up"], nochanges: ['不能再改', 'No more changes'],
+    handsoff: ['不要碰道具', 'Hands off'], showcolors: ['請小幫手展示', 'Helpers, show us'], choosecolors: ['選顏色', 'Choose your colors'], givecolors: ['交給小幫手', 'Give to your helper'],
+    check: ['來看答案', 'Check the answer'], brandtw: ['台灣品牌萬用句', 'Famous brand · Taiwan'], brandjp: ['日本品牌萬用句', 'Famous brand · Japan'], brandintl: ['國際品牌萬用句', 'Famous international brand'],
+    handsdown: ['手環放回桌上', 'Helpers · put them back'], nextq: ['下一題', 'Next question'], endround: ['這回合結束', 'End of Round ___'], moveon: ['進入下一回合', 'Move on to Round ___'], roundready: ['準備好了嗎', 'Are you ready?'],
+    finalscore: ['看最後分數', 'Final scores'], winner: ['宣布勝隊', 'Team ___ wins'], pencil: ['每人一個筆袋', 'Pencil case'], surprise: ['獲勝隊有禮物', 'Special gift inside'], prizeall: ['禮物合併句', 'Pencil case + gift'],
+    hopelike: ['希望喜歡禮物', 'Like your gifts'], thanks: ['謝謝參加', 'Thank you for playing'], nextstation: ['下一關玩得開心', 'Enjoy the next station'],
+    toomany: ['太多顏色，移除一個', 'Too many · remove one'], canmore: ['最多選幾色', 'Up to ___ colors'], okfewer: ['可以少選', 'Choose fewer'], checkagain: ['再確認分數', 'Check the score again'],
+  });
+
+  // 主持速查：必說句（QUICK_HOST）＋選用補充句（QUICK_OPT）
+  const Q = {
+    '01 開場': [['hello', 'welcome', 'maketeams', 'standA', 'standB'], ['grouping']],
+    '02 介紹': [['colorgame', 'rememberlogos'], ['onehelper', 'eachhand']],
+    '03 規則': [['firstlook', 'have20', 'thenbw', 'tellhow', 'have10', 'givehelper', 'onepoint', 'nominus', 'whitecounts', 'morewins'], ['raisehand', 'onehelper', 'eachhand', 'onepersonmore']],
+    '04 熱身': [['practice', 'nopoints', 'look20', 'have20', 'readyobs', 'timesup', 'practiceq', 'hascolors', 'sec10', 'readygo2', 'keepup', 'nochanges', 'check', 'colors', 'realgame'], ['goodjob']],
+    '05 觀察': [['round', 'look20', 'have20', 'readyobs', 'timesup'], ['left10']],
+    '06 出題': [['qintro', 'hascolors', 'sec10', 'readygo2', 'keepup', 'nochanges'], ['choosecolors', 'givecolors', 'upto', 'five', 'handsoff', 'showcolors']],
+    '07 公布': [['check', 'colors', 'brand'], ['brandtw', 'brandjp', 'brandintl']],
+    '08 計分': [['points', 'nextq', 'endround', 'moveon', 'roundready'], ['handsdown', 'howmany', 'totals']],
+    '09 最終': [['finalscore', 'totals'], []],
+    '10 頒獎': [['pencil', 'surprise', 'hopelike'], ['prizeall', 'ovaltape', 'tapecolor']],
+    '11 道別': [['thanks', 'nextstation', 'bye'], []],
+  };
+  for (const k of Object.keys(QUICK_HOST)) delete QUICK_HOST[k];
+  for (const [s, [m, o]] of Object.entries(Q)) { QUICK_HOST[s] = m; QUICK_OPT[s] = o; }
+  // 完整流程每段核心句＝必說句
+  for (const k of Object.keys(LIVE_CORE)) delete LIVE_CORE[k];
+  for (const [s, [m]] of Object.entries(Q)) LIVE_CORE[s] = s === '09 最終' ? ['finalscore', 'winner'] : m;
+  LIVE_CORE_HELPER['02 介紹'] = ['yourtable', 'allcolorsteam', 'missing', 'anotherband'];
+  delete LIVE_CORE_HELPER['02 手環'];
+  LIVE_QFLOW.splice(0, LIVE_QFLOW.length, 'qintro', 'hascolors', 'sec10', 'readygo2', 'keepup', 'nochanges', 'showcolors', 'check', 'colors', 'brand', 'points', 'handsdown', 'nextq');
+  // 臨時狀況
+  const E = [
+    ['學生聽不懂', ['showagain', 'sayagain', 'listen']],
+    ['學生還沒準備好', ['tellready', 'takeyourtime', 'notyet']],
+    ['選太多顏色', ['toomany', 'canmore']],
+    ['選太少顏色', ['okfewer', 'eachhand']],
+    ['忘了交給小幫手', ['givecolors', 'five']],
+    ['時間到了還想改答案', ['nochanges', 'handsoff']],
+    ['學生不確定答案', ['guess', 'think', 'eachhand']],
+    ['白色算不算', ['whitecounts']],
+    ['想再看觀察板', ['onceperround']],
+    ['想要更多時間', ['fivemore', 'moretime', 'givethirty']],
+    ['桌上少了顏色', ['anotherband', 'missing', 'needhelp']],
+    ['需要重新確認分數', ['checkagain', 'howmany']],
+    ['兩隊平手', ['tie', 'onemore', 'firstteam']],
+    ['活動時間不足', ['notmuch', 'lastq', 'nextgroup', 'fifteen']],
+    ['下一組已經到了', ['nextgroup', 'nextstation']],
+    ['提前結束活動', ['stophere', 'thanks', 'nextstation']],
+    ['禮物相關問題', ['opennow', 'tapecolor', 'surprise']],
+    ['答錯會不會扣分', ['nominus', 'guess']],
+  ];
+  EMERGENCY.splice(0, EMERGENCY.length, ...E.map(([label, keys]) => ({ label, keys: keys.filter(k => LINES[k] || DYN_CHEAT[k]) })));
+  // 分工（依 12/16 正式分工）
+  DUTY_HOST2.splice(0, DUTY_HOST2.length, 'ready', 'left10', 'timesup', 'five', 'keepup', 'nochanges', 'handsoff', 'showcolors', 'toomany', 'canmore', 'okfewer', 'onlyn',
+    'howmany', 'points', 'bothpoints', 'handsdown', 'seescores', 'totals', 'close', 'tied', 'finalscore', 'winner', 'congrats', 'checkagain', 'tie', 'firstright', 'fivemore', 'notmuch', 'nextgroup', 'bothright', 'bothgreat', 'allright');
+  DUTY_SHARED.splice(0, DUTY_SHARED.length, 'eachhand', 'givecolors', 'whitecounts', 'sayagain', 'listen', 'takeyourtime', 'grouping');
+  for (const [k, d] of [...Object.entries(LINES), ...Object.entries(DYN_CHEAT)]) d.duty = dutyOf(k);
+  // 一題示範（新順序：答案 → 品牌 → 報分 → 放回手環）
+  DEMO_FLOW.splice(0, DEMO_FLOW.length,
+    ['say', "Here's the first question.", '這是第一題。'], ['say', 'This logo has three colors.', '這個 Logo 有三種顏色。'], ['say', 'You have ten seconds.', '你們有十秒鐘。'],
+    ['say', 'Ready? Set, go!', '準備好了嗎？預備，開始！'], ['act', '學生討論、從桌上選色，在 10 秒內交給自己隊的小幫手'],
+    ['say', "Three, two, one. Time's up!", '（關主 2）三、二、一，時間到！'], ['say', 'No more changes, please.', '（關主 2）請不要再更改答案。'],
+    ['act', '小幫手以時間到時收到的手環當作最終答案並展示'], ['say', "Let's check the answer.", '我們來看答案。'],
+    ['say', 'The correct colors are white, red, and blue.', '正確的顏色是白色、紅色和藍色。'], ['say', 'This is PX Mart.', '這是全聯。'],
+    ['say', 'Two points for Team A.', '（關主 2）A 隊得兩分。'], ['say', 'Three points for Team B.', '（關主 2）B 隊得三分。'],
+    ['act', '小幫手記錄分數，把手環放回桌上'], ['say', "Let's move on to the next question.", '我們進入下一題。']);
+  GROUP_PLAN[0].name = '開場、分組、站位';
+})();
+Object.assign(LIVE_KW, { bye: ['再見', 'Bye-bye'], five: ['剩五秒', 'Five seconds left'] });
+LINES.givetome = { sec: '02 介紹', type: 'base', role: 'helper', en: 'Please give me your colors.', zh: '請把顏色交給我。', alts: ['Give me your colors, please.'], sit: '你是這隊的小幫手。開始作答了，請學生把選好的手環交給你。', status: 'new', source: 'v55', rev55: true, duty: 'helper' };
+LINES.goodanswer = { sec: '02 介紹', type: 'ext', role: 'helper', en: 'Thank you! This is your answer.', zh: '謝謝！這是你們的答案。', alts: ['OK! This is your answer.'], sit: '時間到了，你把收到的手環排好展示給大家看。', status: 'new', source: 'v55', rev55: true, duty: 'helper' };
+CHEAT_TABS.find(t => t.name === '02 介紹').keys.push('givetome', 'goodanswer');
+LIVE_CORE_HELPER['02 介紹'] = ['yourtable', 'allcolorsteam', 'givetome', 'goodanswer', 'missing', 'anotherband'];
+Object.assign(LIVE_KW, { givetome: ['請交給我', 'Give me your colors'], goodanswer: ['這是你們的答案', 'This is your answer'] });

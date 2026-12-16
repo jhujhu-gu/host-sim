@@ -73,233 +73,170 @@ const JAPAN_LINK = ['2-2', '2-3', '1-4', '3-4', 'W-2', '3-3'];
 function genHost(opts = {}) {
   const steps = [];
   const ex = p => opts.all || chance(p * .45);
-  const sizeB = chance(.7) ? 5 : 4;
-  let W = { sizeB, bandsOn: false, board: 'idle', side: null, score: null, host: 'wave', raise: null, mood: null };
+  // V5.4：每組 5～6 人（16 組中 14 組是 5 人）；5 人＝A 隊 2、B 隊 3，6 人＝各 3 人；學生從桌面選色，不配戴手環
+  const total = chance(14 / 16) ? 5 : 6;
+  const [sizeA, sizeB] = TEAM_SPLIT[total];
+  let W = { sizeA, sizeB, table: false, board: 'idle', side: null, score: null, host: 'wave', raise: null, mood: null };
   const push = (st, patch = {}) => { st.sc = clone({ ...W, ...patch }); steps.push(st); };
   const events = shuffle(Object.keys(LINES).filter(k => LINES[k].event));
   let evI = 0;
   const maybeEvent = (p, patch = {}) => { if (evI < events.length && ex(p)) push(L(events[evI++]), patch); };
 
-  // 01 開場
+  // 01 開場（V5.5）
   push(L('hello'), { host: 'wave' });
   push(L('welcome'), { host: 'wave', mood: 'happy' });
-  if (ex(.6)) push(L('havefun'), { host: 'cheer', mood: 'happy' });
-  push(L('playgame'), { host: 'cheer' });
   push(L('maketeams'), { host: 'point' });
-  const nB = sizeB === 5 ? 'Five' : 'Four';
-  push(D('grouping', '01 開場', 'base',
-    `Four over here, please. ${nB} over there, please.`,
-    `請四位到這邊，${sizeB === 5 ? '五' : '四'}位到那邊。`,
-    `一共 ${4 + sizeB} 位同學。用手勢把他們分成兩邊：一邊 4 位、另一邊 ${sizeB} 位。`,
-    { alts: [sizeB === 5 ? 'Four people here, five people there.' : 'Four people here, four people there.', `Four over here. ${nB} over there.`] }), { host: 'point' });
-  push(L('teams'), { host: 'point' });
-  // 02 手環
-  push(L('helpers'), { host: 'wave', side: { kind: 'basket' } });
-  W.bandsOn = true;
-  push(L('ready'), { host: 'cheer' });
-  // 03 規則
+  W.table = true;
+  push(L('standA', { sit: `這組有 ${total} 位同學（A 隊 ${sizeA} 人、B 隊 ${sizeB} 人）。指著 A 隊的桌子，請 A 隊站過去。` }), { host: 'point' });
+  push(L('standB'), { host: 'point' });
+  if (ex(.5)) push(total === 5
+    ? D('grouping', '01 開場', 'base', 'Two people here, three people there.', '兩位在這邊，三位在那邊。', '學生不知道怎麼分，補充說明人數（選用）。', { alts: ['Two people here, and three people here.', 'Two here, three there.'] })
+    : D('grouping', '01 開場', 'base', 'Three people on each team.', '每隊三個人。', '學生不知道怎麼分，補充說明人數（選用）。', { alts: ['Three people here, three people there.'] }), { host: 'point' });
+  // 02 介紹遊戲
+  push(L('colorgame'), { host: 'cheer' });
+  push(L('rememberlogos'), { host: 'point' });
+  if (ex(.5)) push(L('onehelper'), { host: 'point' });
+  // 03 規則（只說明，不喊口令）
   const warm = pick(CARDS.filter(c => c.round === 'W'));
-  push(L('showhow'), { host: 'point' });
-  push(L('threerounds'), { host: 'point' });
-  if (ex(.3)) push(L('gamename'), { host: 'cheer' });
   push(L('firstlook'), { host: 'point', board: warm.colors });
   push(L('have20'), { host: 'point', board: warm.colors, side: { kind: 'hourglass' } });
-  push(L('onceperround'), { host: 'point', board: warm.colors });
   push(L('thenbw'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: false } });
   push(L('tellhow'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: false } });
-  push(L('raisehand'), { host: 'point', raise: { colors: warm.colors } });
-  push(L('bothhands'), { host: 'cheer', raise: { colors: warm.colors } });
-  if (ex(.4)) push(L('example'), { host: 'point' });
   push(L('have10'), { host: 'point', side: { kind: 'hourglass' } });
-  push(L('whitecounts'), { host: 'point' });
+  push(L('givehelper'), { host: 'point', raise: { colors: warm.colors } });
+  if (ex(.5)) push(L('raisehand'), { host: 'point', raise: { colors: warm.colors } });
+  if (ex(.5)) push(L('eachhand'), { host: 'cheer', mood: 'happy' });
   push(L('onepoint'), { host: 'point', side: { kind: 'scoreboard' }, score: { A: 0, B: 0 } });
   push(L('nominus'), { host: 'wave', mood: 'conf' });
+  push(L('whitecounts'), { host: 'point' });
   push(L('morewins'), { host: 'cheer' });
-  if (ex(.4)) push(L('teamwork'), { host: 'cheer', mood: 'happy' });
   maybeEvent(.4);
-  // 04 熱身
+  // 04 熱身（第一次喊口令）
   push(L('practice'), { host: 'card' });
-  if (ex(.4)) push(L('justpractice'), { host: 'point' });
   push(L('nopoints'), { host: 'point' });
-  if (ex(.3)) push(L('herepractice'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: false } });
-  if (ex(.5)) push(L('knowlogo'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: true } });
-  if (opts.all) {
-    push(L('yourschool'), { host: 'point', side: { kind: 'card', card: 'W-1', reveal: true }, mood: 'happy' });
-    push(L('kumamon'), { host: 'point', side: { kind: 'card', card: 'W-2', reveal: true }, mood: 'happy' });
-  } else if (ex(.6)) push(L(warm.code === 'W-1' ? 'yourschool' : 'kumamon'), { host: 'point', side: { kind: 'card', card: warm.code, reveal: true }, mood: 'happy' });
-  if (ex(.4)) push(L('easy'), { host: 'cheer', mood: 'happy' });
+  push(L('look20'), { host: 'point', board: warm.colors });
+  push(L('have20', { sit: '舉著觀察板，告訴大家有二十秒。' }), { host: 'point', board: warm.colors, side: { kind: 'hourglass' } });
+  push(L('readyobs'), { host: 'cheer', board: warm.colors, side: { kind: 'hourglass' } });
+  push(L('timesup'), { host: 'cheer', side: { kind: 'hourglass' } });
+  W.board = 'idle';
+  push(L('practiceq'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: false } });
+  push(D('hascolors', '06 出題', 'base', `This logo has ${numWord(warm.colors.length)} colors.`, `這個 Logo 有${NUM_ZH[warm.colors.length]}種顏色。`, '告訴大家練習題有幾種顏色。'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: false } });
+  push(L('sec10'), { host: 'point' });
+  push(L('readygo2'), { host: 'cheer', raise: { colors: warm.colors } });
+  push(L('keepup'), { host: 'cheer', raise: { colors: warm.colors } });
+  push(L('nochanges'), { host: 'point', raise: { colors: warm.colors } });
+  push(L('check'), { host: 'card', side: { kind: 'card', card: warm.code, reveal: true } });
+  push(D('colors', '07 公布', 'base', 'The correct colors are ' + colorsSentence(warm.colors).toLowerCase().replace(/!$/, '.'), '正確的顏色是' + colorsZh(warm.colors) + '。', '翻開練習題的彩色面，念出答案（練習題不計分）。', { mode: 'colors', colorKeys: warm.colors }), { host: 'point', side: { kind: 'card', card: warm.code, reveal: true } });
   push(L('realgame'), { host: 'cheer' });
 
-  // 05–08 三回合
-  // V5.2：每回合 4 張抽 3 張（同一回合不重複），正式共 9 題；觀察板每回合只看一次
+  // 05–08 三回合：每回合 4 張抽 3 張，正式共 9 題；觀察板每回合只看一次
   const draws = { 1: shuffle(CARDS.filter(c => c.round === '1')).slice(0, 3), 2: shuffle(CARDS.filter(c => c.round === '2')).slice(0, 3), 3: shuffle(CARDS.filter(c => c.round === '3')).slice(0, 3) };
   const cards = { 1: draws[1][0], 2: draws[2][0], 3: draws[3][0] };
-  const dist = {};
-  ['qintro', 'look20', 'left10', 'timesup', 'sec10', 'keepup', 'toomany', 'handsdown', 'check', 'endround'].forEach(k => { dist[k] = 1 + rnd(3); });
-  const has = (k, r) => opts.all ? r === 1 || (k === 'endround' && r === 2) : dist[k] === r;
-  let sa = 0, sb = 0, saidHarder = false;
+  let sa = 0, sb = 0;
   W.score = { A: 0, B: 0 };
-  const praise = ['goodjob', 'thatsright', 'perfect', 'almost', 'nicetry'];
-  const duringQ = ['think', 'talk', 'sure', 'five', 'cando'];
   for (const r of [1, 2, 3]) {
     W.side = null; W.board = [...new Set(draws[r].map(c => c.colors).join(''))].join(''); W.raise = null;
-    if (r === 3 && ex(.4)) push(L('finalround'), { host: 'cheer', board: 'idle' });
     const rd = DYN_CHEAT['round' + r];
-    const intro = [rd.en, rd.zh, rd.alts || [], { 1: '這回合都是兩色的 Logo', 2: '這回合是三到四色的 Logo', 3: '這是最難的回合，Logo 有四到六個顏色' }[r]];
-    push(D('round', '05 觀察', 'base', intro[0], intro[1], `第 ${r} 回合開始了！${intro[3]}。宣布回合開始，並說明這回合的 Logo 有幾個顏色。`, { alts: intro[2] }), { host: 'cheer' });
-    if (r === 3 && ex(.4)) push(L('hardest'), { host: 'point' });
-    if (has('look20', r)) push(L('look20'), { host: 'point', side: { kind: 'hourglass' } });
+    push(D('round', '05 觀察', 'base', rd.en, rd.zh, `第 ${r} 回合開始了！宣布回合，並說這回合是幾色的 Logo。`, { alts: rd.alts || [] }), { host: 'cheer' });
+    push(L('look20'), { host: 'point' });
+    push(L('have20', { sit: '舉著觀察板，告訴大家有二十秒。' }), { host: 'point', side: { kind: 'hourglass' } });
     push(L('readyobs'), { host: 'cheer', side: { kind: 'hourglass' } });
-    if (ex(.3)) push(L('lookcarefully'), { host: 'point', side: { kind: 'hourglass' } });
-    if (has('left10', r)) push(L('left10'), { host: 'point', side: { kind: 'hourglass' } });
-    if (has('timesup', r)) push(L('timesup'), { host: 'cheer', side: { kind: 'hourglass' } });
+    if (ex(.4)) push(L('left10', { sit: '【關主 2】觀察時間剩 10 秒。' }), { host: 'point', side: { kind: 'hourglass' } });
+    push(L('timesup'), { host: 'cheer', side: { kind: 'hourglass' } });
     W.board = 'idle';
-    if (ex(.25)) push(L('readygo'), { host: 'cheer' });
     maybeEvent(.35);
     for (let qi = 0; qi < 3; qi++) {
       const c = draws[r][qi]; const n = c.colors.length; const nw = numWord(n); const first = qi === 0;
-      const qn = qi + 1;
       W.side = { kind: 'card', card: c.code, reveal: false };
-      if (!first) push(L('nextq'), { host: 'point', side: { kind: 'scoreboard' } });
-      if (!first || has('qintro', r)) push(D('qintro', '06 出題', 'base', qn === 1 ? "Here's the first logo!" : "Here's the next logo!", qn === 1 ? '這是第一個標誌！' : '這是下一個標誌！', `第 ${r} 回合第 ${qn} 題！舉起黑白題卡給大家看。`,
-        { alts: [`Question ${numWord(qn)}! Look at this logo!`, qn === 1 ? "Here's the next logo!" : "Here's the first logo!"] }), { host: 'card' });
-      push(D('hascolors', '06 出題', 'base', `This logo has ${nw} colors.`, `這個 Logo 有 ${n} 個顏色。`, `題卡上寫著 ${n} colors。告訴大家這個 Logo 有幾個顏色。`), { host: 'card' });
-      push(D('upto', '06 出題', 'base', `Each team can raise up to ${nw} hands.`, `每隊最多可以舉${NUM_ZH[n]}隻手。`, `提醒大家：這題每隊最多只能舉 ${n} 隻手。`,
-        { alts: [`${cap(nw)} hands per team, at most!`, `Raise up to ${nw}!`] }), { host: 'point' });
-      if (first && has('sec10', r)) push(L('sec10'), { host: 'point' });
+      push(D('qintro', '06 出題', 'base', first ? "Here's the first question." : "Here's the next question.", first ? '這是第一題。' : '這是下一題。', `第 ${r} 回合第 ${qi + 1} 題！舉起黑白題卡。`,
+        { alts: [first ? "Here's the first logo!" : "Here's the next logo!", `Question ${numWord(qi + 1)}!`] }), { host: 'card' });
+      push(D('hascolors', '06 出題', 'base', `This logo has ${nw} colors.`, `這個 Logo 有${NUM_ZH[n]}種顏色。`, `題卡上寫著 ${n} colors。告訴大家這個 Logo 有幾種顏色。`), { host: 'card' });
+      if (first && ex(.4)) push(D('upto', '06 出題', 'ext', `Your team can choose up to ${nw} colors.`, `你們這隊最多可以選${NUM_ZH[n]}種顏色。`, `提醒大家：這題最多只能選 ${n} 種顏色（選用）。`, { alts: [`You can choose up to ${nw} colors.`] }), { host: 'point' });
+      push(L('sec10'), { host: 'point' });
       push(L('readygo2'), { host: 'cheer' });
       W.raise = { colors: c.colors };
-      if (first) for (const k of (opts.all ? duringQ : shuffle(duringQ).slice(0, 2))) if (ex(.35)) push(L(k), { host: 'point' });
-      if (!first || has('keepup', r)) push(L('keepup'), { host: 'cheer' });
-      if (first && ex(.3)) push(L('nochanges'), { host: 'point' });
-      if (first && has('toomany', r)) push(L('toomany', { alts: [...LINES.toomany.alts, `Only ${nw} hands, please.`] }), { host: 'point', raise: { colors: c.colors, extra: true } });
+      if (first && ex(.3)) push(L('givecolors', { sit: '有一隊選好了卻還拿在手上，提醒他們交給小幫手（選用）。' }), { host: 'point' });
+      push(L('keepup'), { host: 'cheer' });
+      push(L('nochanges'), { host: 'point' });
+      if (first && ex(.3)) push(L('toomany', { sit: `【關主 2】這題只有 ${n} 種顏色，但 B 隊交給小幫手 ${n + 1} 個。請他們移除一個。`, alts: [...LINES.toomany.alts, `You can choose up to ${nw} colors.`] }), { host: 'point', raise: { colors: c.colors, extra: true } });
+      if (ex(.3)) push(L('showcolors'), { host: 'point' });
       W.raise = null;
-      if (first && has('check', r)) push(L('check'), { host: 'card' });
+      push(L('check'), { host: 'card' });
       W.side = { kind: 'card', card: c.code, reveal: true };
-      if (first && ex(.3)) push(L('hereitis'), { host: 'card' });
-      push(D('colors', '07 公布', 'base', 'The correct colors are ' + colorsSentence(c.colors).toLowerCase(), '正確的顏色是' + colorsZh(c.colors) + '！', '翻開題卡背面了！照著背面的顏色，念出這題的答案。', { mode: 'colors', colorKeys: c.colors }), { host: 'point' });
-      if (first) push(L('howmany'), { host: 'point', raise: { colors: c.colors } });
-      if (first) { const pr = opts.all ? praise : [pick(praise)]; for (const k of pr) if (ex(.6)) push(L(k), { host: ['almost', 'nicetry'].includes(k) ? 'wave' : 'clap', mood: ['almost', 'nicetry'].includes(k) ? 'conf' : 'happy' }); }
-      const pa = rnd(n + 1), pb = rnd(n + 1); // 0～n 分，不會超過本題顏色數
+      push(D('colors', '07 公布', 'base', 'The correct colors are ' + colorsSentence(c.colors).toLowerCase().replace(/!$/, '.'), '正確的顏色是' + colorsZh(c.colors) + '。', '翻開題卡彩色面，照著念出答案。', { mode: 'colors', colorKeys: c.colors }), { host: 'point' });
+      push(D('brand', '07 公布', 'base', `This is ${c.say}.`, `這是${c.zh}。`, '答案後緊接一句品牌介紹（在關主 2 報分之前）。', { mode: 'brand', alts: [...c.alts.map(a => `This is ${a}.`), 'This is a famous brand in Taiwan.', 'This is a famous brand in Japan.', 'This is a famous international brand.'], fact: c.fact }), { host: 'point' });
+      const pa = rnd(n + 1), pb = rnd(n + 1); // 0～n 分
       sa += pa; sb += pb; W.score = { A: sa, B: sb };
-      const ann = r === 1 && first ? ['A', 'B'] : [pick(['A', 'B'])];
-      for (const t of ann) {
+      for (const t of ['A', 'B']) {
         const p = t === 'A' ? pa : pb;
-        push(D('points', '08 計分', 'base', p === 0 ? `No points for Team ${t}.` : `${cap(numWord(p))} point${p > 1 ? 's' : ''} for Team ${t}!`, `${t} 隊得 ${p} 分！`, `${t} 隊這題答對了 ${p} 個顏色，宣布 ${t} 隊得幾分。`,
-          { alts: p === 0 ? [`Zero points for Team ${t}.`, `Team ${t} gets zero points.`] : [`Team ${t} gets ${numWord(p)} point${p > 1 ? 's' : ''}!`] }), { host: 'cheer', side: { kind: 'scoreboard' } });
+        push(D('points', '08 計分', 'base', p === 0 ? `No points for Team ${t}.` : `${cap(numWord(p))} point${p > 1 ? 's' : ''} for Team ${t}.`, `${t} 隊得 ${p} 分。`, `【關主 2】${t} 隊這題答對 ${p} 個顏色（小幫手已核對），宣布得分。`,
+          { alts: p === 0 ? [`Zero points for Team ${t}.`] : [`Team ${t} gets ${numWord(p)} point${p > 1 ? 's' : ''}.`] }), { host: 'cheer', side: { kind: 'scoreboard' } });
       }
-      push(L('handsdown'), { host: 'wave', side: { kind: 'scoreboard' } });
-      push(D('brand', '07 公布', 'base', `This is ${c.say}.`, `這是${c.zh}。`, '介紹這是哪個品牌（看題卡背面的名字）。', { mode: 'brand', alts: c.alts.map(a => `This is ${a}.`), fact: c.fact }), { host: 'point' });
-      if (first) {
-        if (c.origin && ex(.5)) push(L(c.origin === 'tw' ? 'twbrand' : 'jpbrand'), { host: 'point' });
-        if (JAPAN_LINK.includes(c.code) && ex(.5)) push(L('seenjapan'), { host: 'point' });
-        else if (ex(.4)) push(L(pick(['knowbrand', 'seenbefore'])), { host: 'point' });
-        if (ex(.25)) push(L('allright'), { host: 'clap', mood: 'happy', side: { kind: 'scoreboard' } });
-        if (ex(.2)) push(L('bothgreat'), { host: 'clap', mood: 'happy', side: { kind: 'scoreboard' } });
-      }
+      if (ex(.3)) push(L('handsdown'), { host: 'wave', side: { kind: 'scoreboard' } });
+      if (qi < 2) push(L('nextq', { sit: '小幫手把手環放回桌上了，進入下一題。' }), { host: 'point', side: { kind: 'scoreboard' } });
     }
-    if (ex(.3)) push(L('nextone'), { host: 'point' });
-    if (has('endround', r) || r === 3) push(D('endround', '08 計分', 'base', `That's the end of round ${numWord(r)}!`, `第${NUM_ZH[r]}回合結束！`, `第 ${r} 回合的三題都出完了，宣布這回合結束。`), { host: 'wave', side: { kind: 'scoreboard' } });
+    push(D('endround', '08 計分', 'base', `This is the end of Round ${cap(numWord(r))}.`, `第${NUM_ZH[r]}回合結束。`, `第 ${r} 回合的三題都計分完了，宣布這回合結束。`, { alts: [`That's the end of round ${numWord(r)}!`] }), { host: 'wave', side: { kind: 'scoreboard' } });
     if (r < 3) {
-      if (ex(.3)) push(L('seescores'), { host: 'point', side: { kind: 'scoreboard' } });
-      if (ex(.5)) {
-        push(D('totals', '08 計分', 'ext', `Team A has ${numWord(sa)} point${sa === 1 ? '' : 's'}. Team B has ${numWord(sb)} point${sb === 1 ? '' : 's'}.`, `A 隊目前 ${sa} 分，B 隊目前 ${sb} 分。`, `第 ${r} 回合後的分數：A 隊 ${sa} 分、B 隊 ${sb} 分。報一下目前比數。`,
-          { alts: [`Team A has ${numWord(sa)} point${sa === 1 ? '' : 's'}, Team B has ${numWord(sb)}.`, `Team A has ${numWord(sa)} point${sa === 1 ? '' : 's'}, Team B has ${numWord(sb)} point${sb === 1 ? '' : 's'}.`] }), { host: 'point', side: { kind: 'scoreboard' } });
-        if (sa === sb && ex(.8)) push(L('tied'), { host: 'cheer', side: { kind: 'scoreboard' } });
-        else if (Math.abs(sa - sb) <= 2 && ex(.8)) push(L('close'), { host: 'cheer', side: { kind: 'scoreboard' } });
-      }
-      if (ex(.3)) push(L('keepitup'), { host: 'cheer' });
-      if (ex(.3)) push(L('moveon'), { host: 'point' });
-      if (!saidHarder && ex(.4)) { saidHarder = true; push(L('harder'), { host: 'cheer' }); }
+      push(D('moveon', '08 計分', 'base', `Let's move on to Round ${cap(numWord(r + 1))}.`, `我們進入第${NUM_ZH[r + 1]}回合。`, '接著進入下一回合。', { alts: ["Let's move on to the next round!"] }), { host: 'point' });
+      push(L('roundready'), { host: 'cheer' });
     }
   }
-  // 09 最終
+  // 09 最終（關主 2）
   W.side = { kind: 'scoreboard' }; W.board = 'idle';
   const tie = opts.all || chance(.3);
   if (tie) { sb = sa; W.score = { A: sa, B: sb }; }
-  push(L('gameend'), { host: 'clap' });
-  if (ex(.5)) push(L('greatjob'), { host: 'clap', mood: 'happy' });
-  push(L('finalscore'), { host: 'point' });
+  push(L('finalscore', { sit: '【關主 2】三回合都結束了，帶大家看最後的分數。' }), { host: 'point' });
+  push(D('totals', '09 最終', 'base', `Team A has ${numWord(sa)} point${sa === 1 ? '' : 's'}. Team B has ${numWord(sb)} point${sb === 1 ? '' : 's'}.`, `A 隊 ${sa} 分，B 隊 ${sb} 分。`, `【關主 2】最後比數 A 隊 ${sa} 分、B 隊 ${sb} 分，念出兩隊總分。`), { host: 'point' });
   let winner = sa > sb ? 'A' : sa < sb ? 'B' : null;
   let tc = null;
   if (tie) {
     tc = CARDS.find(c => c.round === '3' && !draws[3].some(d => d.code === c.code)); // 第三回合沒抽到的那一張
-    push(L('tie'), { host: 'point' });
+    push(L('tie', { sit: '【關主 2】兩隊同分！' }), { host: 'point' });
     push(L('onemore'), { host: 'card', side: { kind: 'card', card: tc.code, reveal: false } });
-    push(L('different'), { host: 'point', side: { kind: 'card', card: tc.code, reveal: false } });
-    push(L('allcolors'), { host: 'point', side: { kind: 'card', card: tc.code, reveal: false } });
     push(L('firstteam'), { host: 'point', side: { kind: 'card', card: tc.code, reveal: false } });
-    if (ex(.5)) push(L('quick'), { host: 'point' });
     push(L('readyset'), { host: 'cheer', side: { kind: 'card', card: tc.code, reveal: false } });
     winner = pick(['A', 'B']);
-    const loser = winner === 'A' ? 'B' : 'A';
-    if (ex(.5)) push(L('notquite', { sit: `${loser} 隊舉了，但還沒全部答對，請他們繼續試。` }), { host: 'point', raise: { colors: tc.colors } });
-    if (ex(.3)) push(L('almostthere', { sit: `${winner} 隊只差一個顏色了！` }), { host: 'cheer', raise: { colors: tc.colors } });
-    push(D('firstright', '09 最終', 'base', `Team ${winner} got all the colors right first!`, `${winner} 隊最先答對所有顏色！`, `${winner} 隊比較快把所有顏色都舉對了！宣布結果。`), { host: 'cheer', side: { kind: 'card', card: tc.code, reveal: true } });
+    push(D('firstright', '09 最終', 'base', `Team ${winner} got all the colors right first!`, `${winner} 隊最先答對所有顏色！`, `【關主 2】${winner} 隊最先把全部正確顏色交給小幫手！宣布結果。`), { host: 'cheer', side: { kind: 'card', card: tc.code, reveal: true } });
   }
-  push(D('winner', '09 最終', 'base', `Team ${winner} wins the game!`, `${winner} 隊贏得比賽！`, tie ? `加賽結束，宣布 ${winner} 隊獲勝！` : `最後比數 A 隊 ${sa} 分、B 隊 ${sb} 分。宣布哪一隊贏了！`,
-    { alts: [`And the winner is... Team ${winner}!`, `Team ${winner} wins!`, `And the winner is Team ${winner}!`] }), { host: 'cheer', mood: 'happy' });
+  push(D('winner', '09 最終', 'base', `Team ${winner} wins!`, `${winner} 隊獲勝！`, `【關主 2】宣布 ${winner} 隊獲勝！`, { alts: [`Team ${winner} wins the game!`, `And the winner is... Team ${winner}!`] }), { host: 'cheer', mood: 'happy' });
   push(L('congrats'), { host: 'clap', mood: 'happy' });
-  if (ex(.5)) push(L('bighand'), { host: 'clap', mood: 'happy' });
   // 10 頒獎
   W.side = { kind: 'gifts' };
-  if (ex(.4)) push(L('everyonegreat'), { host: 'clap' });
-  if (ex(.5)) push(L('littlegift'), { host: 'cheer' });
   push(L('pencil'), { host: 'clap' });
-  if (ex(.5)) push(L('forwinning'), { host: 'point' });
   push(L('surprise'), { host: 'cheer' });
-  if (ex(.5)) push(L('ovaltape'), { host: 'point' });
-  if (ex(.5)) push(L('oval'), { host: 'point' });
-  if ((cards[1].code === '1-1' && ex(.7)) || opts.all) push(L('rememberbrand'), { host: 'point' });
-  push(L('congrats2'), { host: 'clap', mood: 'happy' });
-  if (ex(.4)) push(L('hopelike'), { host: 'wave', mood: 'happy' });
+  if (ex(.3)) push(L('ovaltape'), { host: 'point' });
+  push(L('hopelike'), { host: 'wave', mood: 'happy' });
   // 11 道別
-  if (ex(.5)) push(L('didfun'), { host: 'wave', mood: 'happy' });
-  push(L('giveback'), { host: 'wave', side: { kind: 'basket' } });
-  W.bandsOn = false; W.side = null;
+  W.side = null;
   push(L('thanks'), { host: 'clap', mood: 'happy' });
-  if (ex(.6)) push(L('happyhave'), { host: 'wave' });
-  if (ex(.3)) push(L('hopefun'), { host: 'wave' });
-  if (ex(.6)) push(L('nextstation'), { host: 'point' });
-  push(L('enjoy'), { host: 'wave', mood: 'happy' });
-  if (ex(.4)) push(L('bye'), { host: 'wave', mood: 'happy' });
-  if (opts.all) while (evI < events.length) push(L(events[evI++]), { host: 'point', bandsOn: true });
-  steps.meta = { draws, tie, tieCard: tie ? tc.code : null, warm: warm.code, sizeB, sa, sb, winner };
+  push(L('nextstation'), { host: 'point' });
+  push(L('bye'), { host: 'wave', mood: 'happy' });
+  if (opts.all) while (evI < events.length) push(L(events[evI++]), { host: 'point' });
+  steps.meta = { draws, tie, tieCard: tie ? tc.code : null, warm: warm.code, total, sizeA, sizeB, sa, sb, winner };
   return steps;
 }
 
 function genHelper(opts = {}) {
+  // V5.5：小幫手每隊一位，負責桌面八色、接收學生交來的手環、展示答案、記分、放回桌面
   const steps = [];
   const ex = p => opts.all || chance(p);
-  const size = chance(.5) ? 5 : 4;
-  const team = size === 5 ? 'B' : 'A';
-  const names = size === 5 ? ANIMALS_B : ANIMALS_A;
-  const bands = BAND_CARDS[size];
-  let W = { sizeB: 5, only: team, given: 0, bandsOn: false, board: null, side: { kind: 'basket' }, host: null, raise: null, mood: null };
+  const total = chance(14 / 16) ? 5 : 6;
+  const [sizeA, sizeB] = TEAM_SPLIT[total];
+  const team = chance(.5) ? 'A' : 'B';
+  const names = (team === 'A' ? ANIMALS_A.slice(0, sizeA) : ANIMALS_B.slice(0, sizeB));
+  const c = pick(CARDS.filter(x => x.round === '1' || x.round === '2'));
+  let W = { sizeA, sizeB, only: team, table: true, board: null, side: null, host: null, raise: null, mood: null };
   const push = (st, patch = {}) => { st.sc = clone({ ...W, ...patch }); steps.push(st); };
-  push(L('line'), { mood: 'conf' });
-  let didEach = false, didEither = false, didLook = false;
-  for (let i = 0; i < size; i++) {
-    const b = bands[i]; const two = b.length === 2; const nm = ZH_NAME[names[i]];
-    W.given = i + 1;
-    const focus = { team, i };
-    push(D('yournum', '02 手環', 'base',
-      two ? 'Here are your colors!' : "Here's your color!",
-      two ? '這是你的兩個顏色！' : '這是你的顏色！',
-      `輪到${nm}了，配色卡上他是「${colorsZh(b)}」${two ? '兩個' : '一個'}手環。把手環交給他，告訴他這是他的顏色。`,
-      { alts: [`You are number ${numWord(i + 1)}. ${two ? 'These are your colors.' : 'This is your color.'}`, `Number ${numWord(i + 1)}. ${two ? 'Here are your colors!' : "Here's your color!"}`] }), { focus });
-    if (two && !didEach) { didEach = true; push(L('eachhand', { sit: `${nm}拿著兩個手環，不知道要怎麼戴。告訴他左右手各戴一個。` }), { focus }); }
-    if (!two && !didEither) { didEither = true; push(L('either', { sit: `${nm}只有一個手環，問你要戴哪一手。告訴他哪一手都可以。` }), { focus }); }
-    if (i === 2 && !didLook && ex(.8)) {
-      didLook = true; const j = rnd(2);
-      push(L('lookcard', { sit: `${ZH_NAME[names[j]]}突然忘記自己該戴哪個顏色，一臉困惑。請他看配色卡。` }), { focus: { team, i: j }, react: { [`${team}${j}`]: 'q' } });
-    }
-  }
-  push(L('remember'), { mood: 'happy' });
-  if (ex(.7)) {
-    const other = team === 'A' ? 'B' : 'A';
-    push(L('choose', { sit: '下一隊來了。顏色已經依配色卡固定，但他們還沒決定誰對應哪一列。請每個人選配色卡上的一列。' }), { only: other, given: 0, sizeB: 5, mood: 'conf' });
-  }
+  push(L('yourtable', { sit: `${team} 隊的 ${names.length} 位同學走到你負責的桌子前。告訴他們桌上的八色手環是他們的。` }), { mood: 'happy' });
+  push(L('allcolorsteam', { sit: '開始前和他們一起確認桌上八種顏色都在。' }), { mood: 'happy' });
+  const j = rnd(names.length);
+  if (ex(.6)) { push(L('missing', { sit: `${ZH_NAME[names[j]]}看了看桌面，好像少了一個顏色。問他們是不是少了顏色。` }), { react: { [`${team}${j}`]: 'q' } }); push(L('anotherband', { sit: '真的少了一個。從備用盒拿一個補上。' }), { mood: 'happy' }); }
+  push(L('givetome', { sit: `關主喊了 Ready? Set, go!，這題有 ${c.colors.length} 種顏色。請學生在 10 秒內把選好的手環交給你。` }), { raise: { colors: c.colors } });
+  if (ex(.5)) push(L('givecolors', { sit: '有同學選好了卻一直拿在手上，提醒他交給你（時間到就不能收了）。' }), { focus: { team, i: rnd(names.length) } });
+  push(L('goodanswer', { sit: '關主 2 喊了 Time\'s up! 你不再收手環，把收到的手環排好展示給大家看。' }), { raise: { colors: c.colors } });
+  if (ex(.5)) push(L('nochanges', { sit: '時間到了，有同學還想把一個顏色換掉。告訴他不能再改。' }), { react: { [`${team}${j}`]: 'q' } });
+  push(L('handsdown', { sit: '這題計分完了，關主 2 提醒小幫手把手環放回桌上。回答前先把手環放回去，再說一次這句提醒自己。' }), { mood: 'happy' });
+  if (ex(.6)) push(L('needhelp', { sit: '有位同學看起來不知道要做什麼。問他需不需要幫忙。' }), { focus: { team, i: rnd(names.length) }, mood: 'conf' });
   return steps;
 }
 
@@ -542,29 +479,36 @@ const HOST_POSE = { wave: 'host-wave', point: 'host-point', card: 'host-card', c
 const cardBy = code => CARDS.find(c => c.code === code);
 function sceneHTML(sc, mood) {
   mood = mood || sc.mood;
-  const teams = [['A', ANIMALS_A, BAND_CARDS[4]], ['B', ANIMALS_B.slice(0, sc.sizeB), BAND_CARDS[sc.sizeB]]];
-  let extraUsed = false;
-  const teamHTML = teams.map(([T, names, bandArr]) => {
+  // V5.4：學生不配戴手環；作答時把選好的顏色分給隊員拿著舉起來（一人可拿多個）
+  const sA = sc.sizeA || 2, sB = sc.sizeB || 3;
+  const teams = [['A', ANIMALS_A.slice(0, sA)], ['B', ANIMALS_B.slice(0, sB)]];
+  const holdOf = (T, m) => {
+    const out = Array.from({ length: m }, () => '');
+    if (!sc.raise) return out;
+    let cols = [...sc.raise.colors];
+    if (sc.raise.extra && T === 'B') { const wrong = [...'wrbgykon'].find(c => !cols.includes(c)); if (wrong) cols.push(wrong); }
+    cols.forEach((c, j) => { out[j % m] += c; });
+    return out;
+  };
+  const teamHTML = teams.map(([T, names]) => {
     if (sc.only && sc.only !== T) return '';
+    const holds = holdOf(T, names.length);
     const cells = names.map((k, i) => {
-      let bands = '';
-      if (sc.bandsOn) bands = bandArr[i];
-      else if (sc.only === T && i < (sc.given || 0)) bands = bandArr[i];
+      const bands = holds[i];
       let pose = 'n', rx = '';
       if (sc.raise && bands) {
-        const cnt = [...bands].filter(c => sc.raise.colors.includes(c)).length;
-        if (cnt >= 2) pose = 'r2'; else if (cnt === 1) pose = 'r1';
-        if (sc.raise.extra && !extraUsed && T === 'B' && cnt === 0) { pose = 'r1'; rx = '<span class="rx oops">!!</span>'; extraUsed = true; }
+        if (bands.length >= 2) pose = 'r2'; else pose = 'r1';
+        if (sc.raise.extra && T === 'B' && i === (sc.raise.colors.length % names.length)) rx = '<span class="rx oops">!!</span>';
       }
       if (pose === 'n' && mood === 'happy') pose = 'happy';
       if (pose === 'n' && mood === 'conf' && (i + (T === 'B' ? 1 : 0)) % 2 === 0) pose = 'conf';
       const r = sc.react && sc.react[`${T}${i}`];
       if (r === 'q') { pose = 'conf'; rx = '<span class="rx">?</span>'; }
       const focus = sc.focus && sc.focus.team === T && sc.focus.i === i;
-      const tag = bands ? `<span class="bands"><b>${i + 1}</b>${[...bands].map(c => `<i style="background:${COLORS[c].hex}"></i>`).join('')}</span>` : '<span class="bands ghost"><b>0</b><i></i></span>';
+      const tag = bands ? `<span class="bands">${[...bands].map(c => `<i style="background:${COLORS[c].hex}"></i>`).join('')}</span>` : '<span class="bands ghost"><i></i></span>';
       return `<div class="ani${focus ? ' focus' : ''}"><div class="pic"><img src="${IMG(k + '-' + pose)}" alt="${ZH_NAME[k]}">${rx}</div>${tag}</div>`;
     }).join('');
-    return `<div class="team ${T}"${sc.only ? ' style="left:' + (T === 'A' ? '24cqw' : '22cqw') + ';bottom:1.5cqw;--aw:' + (sc.only ? '13cqw' : '') + '"' : ''}><span class="lbl">Team ${T}</span><div class="row">${cells}</div></div>`;
+    return `<div class="team ${T}"${sc.only ? ' style="left:' + (T === 'A' ? '24cqw' : '22cqw') + ';bottom:1.5cqw;--aw:' + (sc.only ? '13cqw' : '') + '"' : ''}><span class="lbl">Team ${T}</span>${sc.table ? `<span class="tbl" title="桌面八色">${[...'wrbgykon'].map(c => `<i style="background:${COLORS[c].hex}"></i>`).join('')}</span>` : ''}<div class="row">${cells}</div></div>`;
   }).join('');
 
   let board = '';
@@ -621,7 +565,7 @@ function startRun(mode, secName) {
   let steps = gen(mode === 'section' ? { all: true } : {});
   if (mode === 'section') {
     const seen = new Set();
-    if (secName === '02 手環') steps = [...steps, ...genHelper({ all: true })];
+    if (secName === '02 介紹') steps = [...steps, ...genHelper({ all: true })];
     steps = steps.filter(st => { const k = st.key; if (st.sec !== secName || seen.has(k)) return false; seen.add(k); return true; });
   } else if (mode === 'quick') {
     const idx = shuffle(steps.map((_, i) => i)).slice(0, 10).sort((a, b) => a - b);
@@ -882,7 +826,7 @@ function renderSimStart() {
   S = { role: ROLE, listening: false };
   const hist = DB.history[ROLE] || [];
   const lastH = hist.length ? hist[hist.length - 1] : null;
-  const fullN = ROLE === 'host' ? '約 80–90 句，從開場到道別（約 20 分鐘）' : '約 10 句，發手環到處理小狀況';
+  const fullN = ROLE === 'host' ? '約 140–160 句，正式 9 題從開場到道別（約 30 分鐘）' : '約 8 句，桌面八色、接收手環、展示答案、放回桌上';
   app.innerHTML = `<div class="start">
 <div class="topbar"><div class="l"><button class="iconbtn" id="simBack" aria-label="回首頁">${ic('back')}</button><h2>進階情境模擬</h2></div></div>
 <div class="crew">${['shiba-r2', 'cat-happy', 'rabbit-r2', 'fox-happy', 'penguin-happy'].map(n => `<img src="${IMG(n)}" alt="">`).join('')}</div>
@@ -890,7 +834,7 @@ function renderSimStart() {
 <b>角色</b>
 <div class="roles">
 <button class="role" data-role="host" aria-pressed="${ROLE === 'host'}"><img src="${IMG('host-wave')}" alt=""><b>關主</b><small>主持整關：開場、規則、<br>出題、計分、頒獎</small></button>
-<button class="role helper" data-role="helper" aria-pressed="${ROLE === 'helper'}"><img src="${IMG('prop-basket')}" alt="" style="height:70px;margin:11px 0"><b>小幫手</b><small>發手環、帶隊排隊、<br>處理手環小狀況</small></button>
+<button class="role helper" data-role="helper" aria-pressed="${ROLE === 'helper'}"><img src="${IMG('prop-basket')}" alt="" style="height:70px;margin:11px 0"><b>小幫手</b><small>桌面八色、接收手環、<br>展示答案與放回</small></button>
 </div>
 <div class="card" style="display:flex;flex-direction:column;gap:8px;padding:14px 16px">
 <b>麥克風</b>
@@ -977,7 +921,7 @@ ${CH.from === 'play' ? `<button class="btn pink" id="chResume" style="width:100%
   if ($('#chCards')) $('#chCards').onclick = () => startCards({ sec: CHEAT_TABS[CH.tab].name, baseOnly: CH.baseOnly, role: CH.role });
   $('#chBack').onclick = back;
   if ($('#chResume')) $('#chResume').onclick = back;
-  if ($('#chPractice')) $('#chPractice').onclick = () => { if (!q && CH.tab < CHEAT_TABS.length) { ROLE = CHEAT_TABS[CH.tab].name === '02 手環' && CH.role === 'helper' ? 'helper' : 'host'; if (ROLE === 'helper') startRun('full'); else startRun('section', CHEAT_TABS[CH.tab].name); } else startRun('quick'); };
+  if ($('#chPractice')) $('#chPractice').onclick = () => { if (!q && CH.tab < CHEAT_TABS.length) { ROLE = CHEAT_TABS[CH.tab].name === '02 介紹' && CH.role === 'helper' ? 'helper' : 'host'; if (ROLE === 'helper') startRun('full'); else startRun('section', CHEAT_TABS[CH.tab].name); } else startRun('quick'); };
   document.querySelectorAll('.chtab').forEach(b => b.onclick = () => { CH.tab = +b.dataset.t; renderCheat(); const on = $('.chtab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   document.querySelectorAll('.chf').forEach(b => b.onclick = () => { CH.baseOnly = b.dataset.f === 'base'; renderCheat(); });
   document.querySelectorAll('.chr').forEach(b => b.onclick = () => { CH.role = b.dataset.r; renderCheat(); });

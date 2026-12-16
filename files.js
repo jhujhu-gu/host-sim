@@ -1,5 +1,5 @@
 // 離線快取清單（Service Worker 與頁面共用）
-const CACHE_NAME = 'host-sim-v5.3.1';
+const CACHE_NAME = 'host-sim-v5.5.0';
 const PRECACHE = [
  "./",
  "./index.html",

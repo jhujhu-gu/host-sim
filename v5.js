@@ -5,7 +5,7 @@
    沿用 app.js 的資料庫（DB）、朗讀（speak）、圖示（ic）與情境模擬
    © 2026 啾啾菇
    ========================================================= */
-const APP_VERSION = '5.3.1';
+const APP_VERSION = '5.5.0';
 const SECS = CHEAT_TABS.map(t => t.name);
 const SEC_SHORT = s => s.replace(/^\d+\s*/, '');
 const LEVEL_ZH = { bad: '說不出來', shaky: '有點卡', good: '很順利' };
@@ -30,10 +30,13 @@ const STATUS_ZH = { new: '新增', modified: '修改', retained: '保留' };
   DB.fav = DB.fav || []; DB.weakManual = DB.weakManual || []; DB.custom = DB.custom || []; DB.cardLog = DB.cardLog || [];
   DB.role = DB.role || 'host';
   DB.review = Object.assign({ count: 10, type: 'base', role: 'auto', sec: '', status: 'all', mastery: 'all', fav: false, order: 'random' }, DB.review || {});
-  DB.liveCfg = Object.assign({ size: 9, zh: true, font: 'l', wake: true, scoreMode: 'paper', read: 'full', mode: 'quick' }, DB.liveCfg || {});
+  DB.liveCfg = Object.assign({ size: 5, zh: true, font: 'l', wake: true, scoreMode: 'paper', read: 'full', mode: 'quick' }, DB.liveCfg || {});
   DB.liveCfg.focus = DB.liveCfg.focus || 'all';
+  if (DB.liveCfg.size !== 5 && DB.liveCfg.size !== 6) DB.liveCfg.size = 5; // V5.4：每組 5～6 人
   DB.groupTimer = Object.assign({ start: null, seen: -1 }, DB.groupTimer || {});
   DB.quickState = Object.assign({ sec: '01 開場', nc: null, round: 1, result: null, tw: null }, DB.quickState || {});
+  if (!SECS.includes(DB.quickState.sec)) DB.quickState.sec = DB.quickState.sec === '02 手環' ? '02 介紹' : '01 開場';
+  if (DB.liveState && DB.liveState.sec && !SECS.includes(DB.liveState.sec)) DB.liveState.sec = DB.liveState.sec === '02 手環' ? '02 介紹' : '01 開場';
   if (DB.dataRev !== '5.2') { // V5.2 修改內容的句子：標記建議重新複習，不刪任何紀錄
     for (const [k, d] of Object.entries(LINES)) if (d.rev52 && DB.cards[k] && DB.cards[k].level === 'good') DB.cards[k].changed = true;
     DB.dataRev = '5.2';
@@ -45,7 +48,7 @@ const STATUS_ZH = { new: '新增', modified: '修改', retained: '保留' };
   save();
 })();
 ROLE = DB.role;
-cheatEntry = k => LINES[k] || DYN_CHEAT[k] || DB.custom.find(c => c.key === k);
+cheatEntry = k => { const d = LINES[k] || DYN_CHEAT[k] || DB.custom.find(c => c.key === k); return d && d.retired ? null : d; }; // V5.4 停用的手環配戴句不再出現
 const allKeys = () => [...CHEAT_TABS.flatMap(t => t.keys), ...DB.custom.map(c => c.key)];
 const secOf = k => { const d = cheatEntry(k); return d ? d.sec : ''; };
 const levelOf = k => (DB.cards[k] && DB.cards[k].level) || null;
@@ -354,7 +357,7 @@ function toolHTML(name) {
   const sayRow = (en, zh) => `<div class="ci-h"><span class="en" style="font-size:16px">${esc(en)}</span><button class="iconbtn say sm" data-say="${esc(en)}" aria-label="播放發音">${ic('sound')}</button></div>${zh ? `<div class="ci-zh">${esc(zh)}</div>` : ''}`;
   return `<div class="ci"><b>八種手環顏色</b><div class="colorgrid">${Object.values(COLORS).map(c => `<button class="colorchip" data-say="${c.en}"><i style="background:${c.hex}"></i><span class="en">${cap(c.en)}</span><small>${c.zh}色</small></button>`).join('')}</div></div>
 <div class="ci"><b>數字 0～30</b><div class="numgrid">${Array.from({ length: 31 }, (_, n) => `<button class="numchip" data-say="${nw(n)}"><b class="en">${n}</b><small class="en">${nw(n)}</small></button>`).join('')}</div></div>
-<div class="ci"><b>分數、手、顏色（單複數）</b>${sayRow('One point for Team A!', '一分用 point')}${sayRow('Two points for Team B!', '兩分以上用 points')}${sayRow('Team B has seven points.', 'B 隊目前 7 分')}${sayRow('Each team can raise up to one hand.', '一隻手 hand')}${sayRow('This logo has four colors.', '四個顏色 colors')}</div>
+<div class="ci"><b>分數、顏色（單複數）</b>${sayRow('One point for Team A!', '一分用 point')}${sayRow('Two points for Team B!', '兩分以上用 points')}${sayRow('Team B has seven points.', 'B 隊目前 7 分')}${sayRow('Your team can choose up to one color.', '一個顏色 color')}${sayRow('This logo has four colors.', '四個顏色 colors')}</div>
 <div class="ci"><b>念答案的句型</b>${sayRow('The correct colors are red and white!', '兩色用 and')}${sayRow('The correct colors are black, white, orange, and brown!', '三色以上用逗號，最後一個前面加 and')}</div>`;
 }
 renderCheat = function (opts) {
@@ -478,21 +481,21 @@ function liveText(k) {
   const noN = '先選題卡或色數，數字會自動帶入';
   switch (k) {
     case 'round': { const r = DYN_CHEAT['round' + st.round]; return { en: r.en, zh: r.zh }; }
-    case 'grouping': { const b = cfg.size === 9 ? 5 : 4; return { en: `Four over here, please. ${b === 5 ? 'Five' : 'Four'} over there, please.`, zh: `請四位到這邊，${b === 5 ? '五' : '四'}位到那邊。` }; }
-    case 'qintro': return st.q === 1 ? { en: "Here's the first logo!", zh: '這是第一個標誌！' } : { en: "Here's the next logo!", zh: '這是下一個標誌！' };
+    case 'grouping': return cfg.size === 6 ? { en: 'Three people on each team.', zh: '每隊三個人。（選用；6 人：A 隊 3、B 隊 3）' } : { en: 'Two people here, three people there.', zh: '兩位在這邊，三位在那邊。（選用；5 人：A 隊 2、B 隊 3）' };
+    case 'qintro': return st.q === 1 ? { en: "Here's the first question.", zh: '這是第一題。' } : { en: "Here's the next question.", zh: '這是下一題。' };
     case 'hascolors': return n ? { en: `This logo has ${plural(n, 'color')}.`, zh: `這個 Logo 有${NUM_ZH[n]}個顏色。` } : { en: `This logo has ${B3} colors.`, zh: noN };
-    case 'upto': return n ? { en: `Each team can raise up to ${plural(n, 'hand')}.`, zh: `每隊最多可以舉${NUM_ZH[n]}隻手。` } : { en: `Each team can raise up to ${B3} hands.`, zh: noN };
-    case 'onlyn': return n ? { en: `Only ${plural(n, 'hand')}, please.`, zh: `只能舉${NUM_ZH[n]}隻手喔。` } : { en: `Only ${B3} hands, please.`, zh: noN };
-    case 'canmore': return n ? { en: `You can raise up to ${plural(n, 'hand')}.`, zh: `最多可以舉${NUM_ZH[n]}隻手。` } : { en: `You can raise up to ${B3} hands.`, zh: noN };
-    case 'okfewer': return n && n >= 2 ? { en: `It's okay to raise only ${plural(n - 1, 'hand')}.`, zh: `只舉${NUM_ZH[n - 1]}隻手也沒關係。` } : { en: "It's okay to raise fewer hands.", zh: '少舉幾隻手也沒關係。' };
-    case 'colors': return card ? { en: `The correct colors are ${listColors(card.colors)}!`, zh: `正確的顏色是${listColorsZh(card.colors)}！` } : { en: `The correct colors are ${B3}!`, zh: '先選題卡，答案會自動出現' };
+    case 'upto': return n ? { en: `Your team can choose up to ${plural(n, 'color')}.`, zh: `每隊最多可以選${NUM_ZH[n]}個顏色。` } : { en: `Your team can choose up to ${B3} colors.`, zh: noN };
+    case 'onlyn': return n ? { en: `Only ${plural(n, 'color')}, please.`, zh: `只能選${NUM_ZH[n]}個顏色喔。` } : { en: `Only ${B3} colors, please.`, zh: noN };
+    case 'canmore': return n ? { en: `You can choose up to ${plural(n, 'color')}.`, zh: `你們最多可以選${NUM_ZH[n]}種顏色。` } : { en: `You can choose up to ${B3} colors.`, zh: noN };
+    case 'okfewer': return { en: 'You can choose fewer colors.', zh: '可以少選幾個顏色。' };
+    case 'colors': return card ? { en: `The correct colors are ${listColors(card.colors)}.`, zh: `正確的顏色是${listColorsZh(card.colors)}。` } : { en: `The correct colors are ${B3}.`, zh: '先選題卡，答案會自動出現' };
     case 'brand': return card ? { en: `This is ${card.say}.`, zh: `這是${card.zh}。`, fact: card.fact, extra: ['ohbear', 'olympic', 'ovalbrand', 'thankvisit'].find(x => LINES[x].card === card.code) || (card.origin ? (card.origin === 'tw' ? 'twbrand' : 'jpbrand') : null) } : { en: `This is ${B3}.`, zh: '先選題卡，品牌名稱會自動出現' };
     case 'points': case 'bothpoints': {
       const src = rec || (pend && pend.A != null && pend.B != null ? pend : null);
       const tag = rec ? '（本題已計分）' : src ? '（尚未確認）' : '';
       if (!src) return k === 'points' ? { en: `${B3} points for Team A! ${B3} points for Team B!`, zh: '本題得分（用下方數字選擇器可產生完整句子）' } : { en: `${B3} points for Team A and ${B3} points for Team B!`, zh: '本題兩隊得分' };
       const p = (x, t) => `${cap(plural(x, 'point'))} for Team ${t}`;
-      return k === 'points' ? { en: `${p(src.A, 'A')}! ${p(src.B, 'B')}!`, zh: `A 隊得 ${src.A} 分，B 隊得 ${src.B} 分${tag}` } : { en: `${p(src.A, 'A')} and ${plural(src.B, 'point')} for Team B!`, zh: `A 隊 ${src.A} 分，B 隊 ${src.B} 分${tag}` };
+      return k === 'points' ? { en: `${p(src.A, 'A')}. ${p(src.B, 'B')}.`, zh: `A 隊得 ${src.A} 分，B 隊得 ${src.B} 分${tag}` } : { en: `${p(src.A, 'A')} and ${plural(src.B, 'point')} for Team B!`, zh: `A 隊 ${src.A} 分，B 隊 ${src.B} 分${tag}` };
     }
     case 'totals': {
       let A = null, B = null, note = '';
@@ -501,8 +504,9 @@ function liveText(k) {
       if (A == null) return { en: `Team A has ${B3} points. Team B has ${B3} points.`, zh: elec ? '' : '紙本計分：看計分板念出分數' };
       return { en: `Team A has ${plural(A, 'point')}. Team B has ${plural(B, 'point')}.`, zh: `A 隊 ${A} 分，B 隊 ${B} 分${note}` };
     }
-    case 'endround': return { en: `That's the end of round ${nw(st.round)}!`, zh: `第${NUM_ZH[st.round]}回合結束！` };
-    case 'winner': return st.result === 'A' || st.result === 'B' ? { en: `Team ${st.result} wins the game!`, zh: `${st.result} 隊贏得比賽！` } : { en: `Team ${B3} wins the game!`, zh: '先在上方選擇最後結果' };
+    case 'endround': return { en: `This is the end of Round ${cap(nw(st.round))}.`, zh: `第${NUM_ZH[st.round]}回合結束。` };
+    case 'moveon': return st.round < 3 ? { en: `Let's move on to Round ${cap(nw(st.round + 1))}.`, zh: `我們進入第${NUM_ZH[st.round + 1]}回合。` } : { en: "Let's check the final scores.", zh: '第三回合結束，接著看最後的分數（關主 2）。' };
+    case 'winner': return st.result === 'A' || st.result === 'B' ? { en: `Team ${st.result} wins!`, zh: `${st.result} 隊獲勝！` } : { en: `Team ${B3} wins!`, zh: '先在上方選擇最後結果' };
     case 'firstright': return st.tieWinner ? { en: `Team ${st.tieWinner} got all the colors right first!`, zh: `${st.tieWinner} 隊最先答對所有顏色！` } : { en: `Team ${B3} got all the colors right first!`, zh: '加賽結束後，點下方按鈕選擇勝隊' };
     default: return d ? { en: d.en, zh: d.zh } : { en: k, zh: '' };
   }
@@ -547,7 +551,7 @@ ${st.started ? `<div class="card" style="display:flex;flex-direction:column;gap:
 <button class="btn pink" id="leResume" style="min-height:52px">繼續上一次</button><button class="btn" id="leNew">下一組學生（重新開始）</button></div>` : ''}
 <div class="card" style="display:flex;flex-direction:column;gap:10px"><b>開場設定</b>
 <div class="fgroup"><span>角色</span>${seg('role', 'host', '關主', 'db')}${seg('role', 'helper', '小幫手', 'db')}<small class="muted">和首頁同步</small></div>
-<div class="fgroup"><span>人數</span>${seg('size', 9, '9 人（A 隊 4、B 隊 5）')}${seg('size', 8, '8 人（A 隊 4、B 隊 4）')}</div>
+<div class="fgroup"><span>人數</span>${seg('size', 5, '5 人（A 隊 2、B 隊 3）')}${seg('size', 6, '6 人（A 隊 3、B 隊 3）')}</div>
 <div class="fgroup"><span>計分</span>${seg('scoreMode', 'paper', '紙本／人工（預設）')}${seg('scoreMode', 'elec', '電子計分')}</div>
 <div class="fgroup"><span>閱讀</span>${seg('read', 'full', '完整英文')}${seg('read', 'kw', '關鍵字提示')}</div>
 <div class="fgroup"><span>中文</span>${seg('zh', true, '顯示')}${seg('zh', false, '隱藏')}</div>
@@ -604,7 +608,7 @@ function finalBodyHTML(st) {
   let h = liveLineHTML('gameend') + liveLineHTML('finalscore') + resultHTML(st);
   if (st.result === 'A' || st.result === 'B') {
     if (st.finalA != null && st.finalB != null) h += liveLineHTML('totals');
-    h += liveLineHTML('winner');
+    h += liveLineHTML('winner'); h += liveLineHTML('congrats');
   } else if (st.result === 'tie') {
     if (st.finalA != null && st.finalB != null) h += liveLineHTML('totals');
     h += `<div class="lv-h">加賽流程（最先完整答對的隊伍獲勝）</div>` + LIVE_TIE.map(k => liveLineHTML(k)).join('');
@@ -768,7 +772,7 @@ function renderQuick() {
   const sec = q.sec;
   const line = k => liveLineHTML(k, { uid: 'q:' + k });
   let tools = '', body = '';
-  if (sec === '05 觀察') tools = `<div class="qk-chips"><span>回合</span>${[1, 2, 3].map(r => `<button class="lvb${q.round === r ? ' on' : ''}" data-qround="${r}">${r}</button>`).join('')}</div>`;
+  if (['05 觀察', '08 計分'].includes(sec)) tools = `<div class="qk-chips"><span>回合</span>${[1, 2, 3].map(r => `<button class="lvb${q.round === r ? ' on' : ''}" data-qround="${r}">${r}</button>`).join('')}</div>`;
   if (['06 出題', '12 臨時狀況'].includes(sec)) tools = `<div class="qk-chips"><span>這題幾色</span>${[2, 3, 4, 5, 6].map(n => `<button class="lvb${q.nc === n ? ' on' : ''}" data-qnc="${n}">${n}</button>`).join('')}<button class="lvb${q.nc ? '' : ' on'}" data-qnc="0">不指定</button></div>`;
   if (sec === '12 臨時狀況') body = emergencyGridHTML();
   else if (sec === '09 最終') {
@@ -777,6 +781,10 @@ function renderQuick() {
     if (q.result === 'A' || q.result === 'B') body += line('winner');
     if (q.result === 'tie') body += `<div class="lv-h">加賽（用第三回合沒抽到的題卡；最先完整答對的隊伍獲勝）</div>` + QUICK_TIE.map(line).join('');
   } else body = (QUICK_HOST[sec] || []).map(line).join('');
+  if (sec === '09 最終' && (q.result === 'A' || q.result === 'B')) body += line('congrats');
+  if (['02 介紹', '03 規則'].includes(sec)) body = memoryStripHTML() + body;
+  const opt = (QUICK_OPT[sec] || []);
+  if (opt.length && sec !== '12 臨時狀況') body += `<details class="lv-opt"${LV.optOpen ? ' open' : ''}><summary>選用補充句（需要時再說，${opt.length} 句）</summary>${opt.map(k => liveLineHTML(k, { small: true, uid: 'qo:' + k })).join('')}</details>`;
   const i = SECS.indexOf(sec);
   app.innerHTML = `<div class="live quick fs-${cfg.font}${cfg.read === 'kw' ? ' kwmode' : ''}">
 <div class="qk-head">
@@ -796,6 +804,10 @@ ${LV.overlay === 'emg' ? overlayHTML() : ''}
 </div>`;
   bindQuick();
 }
+function memoryStripHTML() {
+  const steps = ['色彩記憶遊戲', '記住品牌顏色', '看彩色板', '二十秒記憶', '展示黑白圖', '告知顏色數量', '十秒選色', '交給小幫手', '答對得分', '答錯不扣分', '進行練習題'];
+  return `<div class="memstrip"><b>開場規則記憶順序</b><span class="muted">（規則說明時不喊 Ready? Set, go!／Time's up!）</span><ol>${steps.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
+}
 function bindQuick() {
   const q = DB.quickState; const cfg = DB.liveCfg;
   const rq = (top) => { save(); const y = window.scrollY; renderQuick(); window.scrollTo(0, top ? 0 : y); };
@@ -810,6 +822,7 @@ function bindQuick() {
   document.querySelectorAll('[data-tw]').forEach(b => b.onclick = () => { q.tw = q.tw === b.dataset.tw ? null : b.dataset.tw; rq(); });
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const u = b.dataset.open; if (LV.open.has(u)) LV.open.delete(u); else LV.open.add(u); const y = window.scrollY; renderQuick(); window.scrollTo(0, y); });
   document.querySelectorAll('.lv-body [data-emg]').forEach(b => b.onclick = () => { LV.overlay = 'emg'; LV.emg = +b.dataset.emg; renderQuick(); });
+  const lo = $('.lv-opt'); if (lo) lo.ontoggle = e => { LV.optOpen = e.target.open; };
   if ($('#lvOv')) {
     $('#lvOv').onclick = e => { if (e.target.id === 'lvOv') { LV.overlay = null; renderQuick(); } };
     document.querySelectorAll('#ovClose,#ovClose2').forEach(b => b.onclick = () => { LV.overlay = null; LV.emg = null; renderQuick(); });
@@ -1069,25 +1082,25 @@ function importData(file) {
    ========================================================= */
 const RULES_SUMMARY = `Background (the real event — please follow it exactly):
 - Event: "Brand Color Challenge" game station, December 17, 2026, at Zhongli Commercial High School in Taiwan.
-- Visitors: 8–9 students from Kumamoto Kita High School (Kumamoto Prefecture, Japan) per group. Team A has 4 students, Team B has 4 or 5. Five groups in total.
+- Visitors: students from Kumamoto Kita High School (Kumamoto Prefecture, Japan). Each group has 5 or 6 students. With 5 students, Team A has 2 and Team B has 3. With 6 students, each team has 3. Five groups in total.
 - Each group has 15 minutes: about 12 minutes of game time, then 3 minutes to reset.
-- Staff: Host 1 (me) speaks English and runs the game (welcome, teams, rules, warm-up, color board, black-and-white cards, number of colors, "Ready? Set, go!", revealing answers, short brand introductions, prizes, goodbye, students' questions). Host 2 keeps time, checks the raised wristbands, records and announces scores, confirms the winner and helps with the tie-breaker. Two helpers put on wristbands, check that each team has all eight colors, hand out prizes and collect wristbands.
-- Wristbands: exactly eight colors — red, white, black, blue, green, orange, yellow, brown. Each team has all eight, each color once. Students follow a fixed color card (they do not choose colors). Each student wears one or two wristbands, at most one on each wrist.
-${[4, 5].map(n => `  ${n}-person team: ` + BAND_CARDS[n].map((b, i) => `student ${i + 1} = ${[...b].map(k => COLORS[k].en).join(' + ')}`).join('; ')).join('\n')}
+- Staff: Host 1 (me) speaks English and runs the game (welcome, teams, rules, warm-up, color board, black-and-white cards, number of colors, "Ready? Set, go!", revealing answers, short brand introductions, prizes, goodbye, students' questions). Host 2 helps with teams, keeps time, says "Time's up! No more changes, please.", checks the number of colors, checks answers with the helpers, announces each score, the final scores and the winner, and handles the tie-breaker. Each team has one helper (a Taiwanese student) at its table who receives the team's colors, shows them, records the score and puts the wristbands back after each question.
+- Wristbands are NOT worn. Each team has its own table with one full set of eight color wristbands: red, white, black, blue, green, orange, yellow, brown (one of each).
 - Warm-up: one of two cards (no points). Then 3 rounds. In each round, 3 of 4 cards are used (9 scored questions).
 - Each round starts with ONE look at the color logo board for 20 seconds (only once per round, not before every question).
-- For each question I show a black-and-white logo and say how many colors it has. Each team can raise up to that many hands (fewer is OK). White counts as a color. 10 seconds to answer. I start with "Ready? Set, go!" Students keep their hands up until scoring is done.
+- For each question I show a black-and-white logo and say how many colors it has. Within 10 seconds, each team talks together, picks up to that many wristbands from its table (fewer is OK) and gives them to its helper. I start with "Ready? Set, go!" At "Time's up!" the helper stops accepting wristbands; only the colors the helper has received count, and no colors can be added, removed or changed. White counts as a color. I reveal the answer and give a one-sentence brand introduction, then Host 2 announces the scores and the helpers put the wristbands back on the tables.
 - One point per correct color. No points off for wrong answers. The team with more points after 9 questions wins.
 - Tie: one more question using the round-3 card that was not used. The first team to get all the colors right wins.
 - Prizes: everyone gets a pencil case. The winning team's pencil cases also have OVAL correction tape inside; the tape color is random, like a blind box.
 - Official cards and answers (there is NO FamilyMart card; round 2 uses 7-ELEVEN):
 ${CARDS.map(c => `  ${c.code === 'W-1' || c.code === 'W-2' ? 'Warm-up' : 'Round ' + c.round} ${c.code} ${c.say === 'our school logo' ? 'Zhongli Commercial High School (our school logo)' : c.say}: ${c.colors.length} colors — ${listColors(c.colors)}`).join('\n')}
-- When you play the students, decide who raises a hand based on the wristbands above (for example, only the student wearing yellow can raise a yellow wristband). Never give impossible answers such as colors outside the eight wristband colors.
+- When you play the students, pick colors only from the eight wristband colors on your table, hand them to your helper, and never pick more colors than the number I announced unless you are creating a "too many colors" situation on purpose.
+- When I explain the rules, do not react as if the game has started; the real game starts only after the practice question.
 - Act as friendly, slightly shy Japanese high school students using simple English. Always wait for me to speak before you respond; don't play the whole game by yourself.`;
 const AI_MODES = [
   { id: 'teach', name: '教學模式', desc: '邊玩邊即時修正', text: `Please role-play as friendly, slightly shy Japanese high school students joining my game station "Brand Color Challenge". I am Host 1. Use simple English. Wait for me to finish each time before you respond, and don't play the whole game by yourself. If my English is unnatural or has a grammar mistake, first give me a more natural version in English and a one-sentence explanation in Traditional Chinese, then continue as the students. Don't correct sentences that are already fine.` },
   { id: 'fluency', name: '流暢度模式', desc: '從開場到道別一次跑完', text: `Please role-play as Japanese high school students and go through the whole "Brand Color Challenge" with me, from the opening to the goodbye. Don't keep stopping to correct my grammar unless my instruction is hard to understand. When we finish (or when I say "stop"), summarize my main problems and suggest sentences to practice, in Traditional Chinese.` },
-  { id: 'trouble', name: '突發狀況模式', desc: '隨機出狀況讓你應變', text: `Please role-play as Japanese high school students joining "Brand Color Challenge". Randomly create small problems or questions, for example: not understanding the rules, raising too many hands, asking for more time, a wristband falling off, questioning the score, or asking about the gift. Only one situation at a time. Wait for me to respond in English, then give a short correction (natural English + one sentence in Traditional Chinese) and move to the next situation.` },
+  { id: 'trouble', name: '突發狀況模式', desc: '隨機出狀況讓你應變', text: `Please role-play as Japanese high school students joining "Brand Color Challenge". Randomly create small problems or questions, for example: not understanding the rules, picking too many colors, asking for more time, a color missing from the table, questioning the score, or asking about the gift. Only one situation at a time. Wait for me to respond in English, then give a short correction (natural English + one sentence in Traditional Chinese) and move to the next situation.` },
   { id: 'weak', name: '弱點複習模式', desc: '針對你不熟的句子設計情境', text: `Based on the English host lines I'm not familiar with (listed below), please design short student-interaction situations from "Brand Color Challenge" so that I can say the right English myself. Don't show the answer first. Only one situation at a time. After I answer, give a short correction (natural English + one sentence in Traditional Chinese).` },
 ];
 let AIW = { withWeak: true };

@@ -1,6 +1,6 @@
 /* 關主英文助手｜Service Worker（GitHub Pages /host-sim/ 子路徑，全部使用相對路徑） */
 // 每次改版都要改這個版本號，手機才會偵測到新版
-const SW_VERSION = '5.3.1';
+const SW_VERSION = '5.5.0';
 importScripts('./files.js?v=' + SW_VERSION);
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' })))));

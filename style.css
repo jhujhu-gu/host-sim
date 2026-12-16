@@ -492,3 +492,17 @@ body.live-mode #app { padding: 0; max-width: 760px; }
 @keyframes gtflash { 50% { background: #F59E0B; color: #fff; } }
 .lv-top { flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .gt-alert.flash { animation: none; } }
+
+/* =================== V5.4 桌面選色 =================== */
+.team .tbl { display: inline-flex; gap: 2px; padding: 2px 5px; margin-left: 6px; border-radius: 999px; background: rgba(255,253,248,.92); box-shadow: 0 2px 6px rgba(120,90,80,.15); vertical-align: middle; }
+.team .tbl i { width: max(6px, calc(var(--aw, 13cqw) * .07)); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 1px #fff, 0 1px 2px rgba(0,0,0,.2); }
+.ani .bands.ghost { visibility: hidden; }
+
+/* =================== V5.5 必說句／選用句、規則記憶順序 =================== */
+.memstrip { padding: 10px 12px; border-radius: 14px; background: #FFF6DC; border: 1.5px solid #F0D58A; font-size: 13px; line-height: 1.5; }
+.memstrip b { color: #7A5A00; margin-right: 6px; }
+.memstrip ol { margin: 6px 0 0; padding-left: 1.6em; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; font-size: 14px; font-weight: 700; color: #4A3B10; }
+.lv-opt { border-radius: 14px; background: #F6F1E8; padding: 2px 8px 8px; }
+.lv-opt summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 14px; color: #6B5E55; }
+.lv-opt[open] { display: flex; flex-direction: column; gap: 8px; }
+.lv-opt .lv-en{padding-right:58px}
