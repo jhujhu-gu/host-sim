@@ -5,7 +5,7 @@
    沿用 app.js 的資料庫（DB）、朗讀（speak）、圖示（ic）與情境模擬
    © 2026 啾啾菇
    ========================================================= */
-const APP_VERSION = '5.5.1';
+const APP_VERSION = '5.5.2';
 const SECS = CHEAT_TABS.map(t => t.name);
 const SEC_SHORT = s => s.replace(/^\d+\s*/, '');
 const LEVEL_ZH = { bad: '說不出來', shaky: '有點卡', good: '很順利' };
@@ -844,7 +844,7 @@ function gtState() {
 }
 function gtInner() {
   const s = gtState();
-  if (!s.on) return `<button class="gt-start" data-gt="start">▶ 本梯開始計時（12 分鐘）</button>`;
+  if (!s.on) return `<button class="gt-start" data-gt="start">▶ 本梯開始計時（5 分鐘）</button>`;
   const pct = Math.min(100, s.el / GROUP_TOTAL * 100);
   const marks = GROUP_PLAN.slice(0, -1).map(p => `<i style="left:${p.end / GROUP_TOTAL * 100}%"></i>`).join('');
   const label = s.over ? `<b class="gt-over">超時 ${mmss(s.el - GROUP_TOTAL)}</b>` : `<b>${esc(s.seg.name)}</b><small>目標 ${mmss(s.seg.end)} 前完成・還有 ${mmss(s.seg.end - s.el)}</small>`;
@@ -867,7 +867,7 @@ function gtTick() {
     if (g.seen == null || g.seen < 0) { g.seen = key; save(); }
     else if (key > g.seen) {
       g.seen = key; save();
-      if (s.over) gtAlert('⏰ 12 分鐘到了！請收尾：頒獎、道別、收手環');
+      if (s.over) gtAlert('⏰ 5 分鐘到了！請收尾：頒獎、道別');
       else gtAlert(`⏰ ${mmss(GROUP_PLAN[key].t)}：該進入「${GROUP_PLAN[key].name}」了`);
     }
   }

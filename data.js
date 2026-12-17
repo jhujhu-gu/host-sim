@@ -613,17 +613,14 @@ const DUTY_HOST2 = ['ready', 'left10', 'timesup', 'five', 'keepup', 'nochanges',
 const DUTY_SHARED = ['giveback', 'sayagain', 'listen', 'takeyourtime'];
 const DUTY_ZH = { host1: '關主 1', host2: '關主 2', helper: '小幫手', shared: '共用' };
 /* 正式活動時間分配（每梯 12 分鐘，彩排目標，可依實測調整） */
-const GROUP_PLAN = [
-  { t: 0, end: 90, name: '開場、分組、介紹桌面道具', sec: '01 開場' },
-  { t: 90, end: 150, name: '遊戲規則說明', sec: '03 規則' },
-  { t: 150, end: 210, name: '熱身題', sec: '04 熱身' },
-  { t: 210, end: 330, name: '第一回合（三題）', sec: '05 觀察' },
-  { t: 330, end: 450, name: '第二回合（三題）', sec: '05 觀察' },
-  { t: 450, end: 585, name: '第三回合（三題）', sec: '05 觀察' },
-  { t: 585, end: 675, name: '公布結果、頒獎、道別', sec: '09 最終' },
-  { t: 675, end: 720, name: '加賽及突發狀況緩衝', sec: '12 臨時狀況' },
+const GROUP_PLAN = [ // 12/17 臨時縮短：每梯 7 分鐘（活動 5 分鐘＋轉場 2 分鐘）
+  { t: 0, end: 30, name: '開場、分組', sec: '01 開場' },
+  { t: 30, end: 90, name: '規則說明（不玩熱身題）', sec: '03 規則' },
+  { t: 90, end: 210, name: '第一回合（三題）', sec: '05 觀察' },
+  { t: 210, end: 270, name: '第二回合（時間夠才玩，1～2 題）', sec: '05 觀察' },
+  { t: 270, end: 300, name: '公布結果、頒獎、道別', sec: '09 最終' },
 ];
-const GROUP_TOTAL = 720;
+const GROUP_TOTAL = 300;
 const dutyOf = k => { const d = LINES[k] || DYN_CHEAT[k]; if (!d) return 'host1'; if (DUTY_HOST2.includes(k)) return 'host2'; if (DUTY_SHARED.includes(k)) return 'shared'; return d.role === 'helper' ? 'helper' : 'host1'; };
 for (const [k, d] of [...Object.entries(LINES), ...Object.entries(DYN_CHEAT)]) d.duty = dutyOf(k);
 
@@ -847,7 +844,6 @@ const TEAM_SPLIT = { 5: [2, 3], 6: [3, 3] };
     ['say', 'The correct colors are white, red, and blue.', '正確的顏色是白色、紅色和藍色。'], ['say', 'This is PX Mart.', '這是全聯。'],
     ['say', 'Two points for Team A.', '（關主 2）A 隊得兩分。'], ['say', 'Three points for Team B.', '（關主 2）B 隊得三分。'],
     ['act', '小幫手記錄分數，把手環放回桌上'], ['say', "Let's move on to the next question.", '我們進入下一題。']);
-  GROUP_PLAN[0].name = '開場、分組、站位';
 })();
 Object.assign(LIVE_KW, { bye: ['再見', 'Bye-bye'], five: ['剩五秒', 'Five seconds left'] });
 LINES.givetome = { sec: '02 介紹', type: 'base', role: 'helper', en: 'Please give me your colors.', zh: '請把顏色交給我。', alts: ['Give me your colors, please.'], sit: '你是這隊的小幫手。開始作答了，請學生把選好的手環交給你。', status: 'new', source: 'v55', rev55: true, duty: 'helper' };
